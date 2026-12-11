@@ -621,8 +621,11 @@ function cfs(base) { return isMobile() ? Math.round(base * 1.65) : base; }
 // ═══════════════════════════════════════════════════════════════
 // LANGUAGE
 // ═══════════════════════════════════════════════════════════════
-function toggleLang() {
-  lang = lang === 'de' ? 'en' : 'de';
+function toggleLang() { setLang(lang === 'de' ? 'en' : 'de'); }
+// Sets the language; also used at start when the link carries ?lang=en (or ?lang=de)
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = lang;
   document.getElementById('langBtn').textContent = lang === 'de' ? 'EN' : 'DE';
   document.querySelectorAll('[data-de]').forEach(el => {
     el.innerHTML = el.getAttribute('data-' + lang);
@@ -1691,6 +1694,7 @@ function drawPositionChart(mp_pers) {
 // ═══════════════════════════════════════════════════════════════
 function buildShareUrl() {
   const p = new URLSearchParams();
+  if (lang !== 'de') p.set('lang', lang);   // shared links open in the sharer's language
   p.set('p', document.getElementById('persSlider').value);
   p.set('g', userGermans);
   for (const [group, value] of Object.entries(userGroups)) {
@@ -1869,6 +1873,10 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
     this.closePath();
   };
 }
+
+// Language from the link (?lang=en), before any shared results are drawn
+const urlLang = new URLSearchParams(window.location.search).get('lang');
+if (urlLang === 'en' || urlLang === 'de') setLang(urlLang);
 
 // Check for share URL
 if (!loadFromUrl()) {
