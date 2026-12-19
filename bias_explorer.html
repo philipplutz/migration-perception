@@ -3,38 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Testen Sie, wie gut Sie die Einstellungen der Deutschen zur Einwanderung einschätzen. Interaktive Begleit-App zu Lutz &amp; Does (2026), Seeing divides, Political Behavior.">
+<meta name="author" content="Philipp Lutz, Serena Does">
+<meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Wie die Deutschen über Einwanderung denken">
 <meta property="og:description" content="Testen Sie, wie gut Sie die Einstellungen der Deutschen einschätzen — und entdecken Sie die systematischen Verzerrungen, die unsere Wahrnehmung prägen.">
 <title>Wie die Deutschen über Einwanderung denken — und wie wir uns dabei verschätzen</title>
+<script>
+  // Colour mode before the first paint: the reader's saved choice, otherwise the system setting
+  (function () { var m = null; try { m = localStorage.getItem('pl-theme'); } catch (e) {}
+    if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', m); })();
+</script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  /* Fonts of philipplutz.org, served with the app (no requests to third parties) */
+  @font-face { font-family: 'Source Serif 4'; src: url('fonts/SourceSerif4.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: 'Source Sans 3'; src: url('fonts/SourceSans3.woff2') format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
 
+  /* Site palette (navy UI, gold for the finding); data colours as in the paper's figures:
+     teal = own attitudes and in-groups, purple = perceived attitudes and out-groups, red = your estimate */
   :root {
-    --green: #69b3a2;
-    --green-dark: #3d8b7a;
-    --green-bg: rgba(105,179,162,0.12);
-    --purple: #404080;
-    --purple-dark: #2d2d5e;
-    --purple-bg: rgba(64,64,128,0.10);
-    --red: #e74c3c;
-    --red-bg: rgba(231,76,60,0.08);
+    --accent: #22508f; --accent-hover: #163a6b; --on-accent: #ffffff;
+    --accent-bg: rgba(34,80,143,0.08); --accent-ring: rgba(34,80,143,0.30);
+    --green: #69b3a2; --green-dark: #2e7566; --green-bg: rgba(105,179,162,0.15); --on-green: #ffffff;
+    --purple: #404080; --purple-dark: #2d2d5e; --purple-bg: rgba(64,64,128,0.10);
+    --red: #c0392b; --red-bg: rgba(231,76,60,0.08);
     --fp-purple: #7b4f9e;
-    --gray-bg: #f7f7fa;
-    --text: #1a1a2e;
-    --text-light: #555;
-    --text-muted: #888;
-    --border: #e0e0e8;
-    --card-bg: #fff;
-    --radius: 12px;
-    --shadow: 0 2px 12px rgba(0,0,0,0.06);
-    --max-w: 740px;
+    --gray-bg: #f4f6f9; --text: #212529; --text-light: #4a5058; --text-muted: #5f6670;
+    --border: #dde2ea; --card-bg: #ffffff; --toolbar-bg: rgba(255,255,255,0.94);
+    --range-mid: #c9ced6; --range-off: #d3d7de; --disabled: #9aa1ab;
+    --gold-bg: rgba(212,149,31,0.09); --gold-line: #d4951f; --gold-label: #8a5a10;
+    --radius: 12px; --shadow: 0 2px 12px rgba(0,0,0,0.06); --max-w: 740px;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --sans: 'Source Sans 3', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+    /* chart colours, read by the drawing code */
+    --c-ink: #222222; --c-ink2: #4a5058; --c-axis: #636a73; --c-grid: #e6e9ee; --c-guide: #c4c9d1;
+    --c-user: #e74c3c; --c-user-text: #c0392b; --c-purple: #404080; --c-teal: #69b3a2;
+    --c-teal-line: #3d8b7a; --c-teal-text: #2e7566; --c-halo: #ffffff; --c-dots: 100,100,120;
+  }
+  [data-theme="dark"] {
+    --accent: #8fb6ec; --accent-hover: #b5cff3; --on-accent: #0f1b2d;
+    --accent-bg: rgba(143,182,236,0.12); --accent-ring: rgba(143,182,236,0.35);
+    --green: #69b3a2; --green-dark: #7fcbb9; --green-bg: rgba(105,179,162,0.16); --on-green: #0f1b2d;
+    --purple: #aeb0ee; --purple-dark: #8c8fd9; --purple-bg: rgba(174,176,238,0.14);
+    --red: #ff8a7a; --red-bg: rgba(255,138,122,0.12);
+    --fp-purple: #c39be0;
+    --gray-bg: #111a28; --text: #dce3ec; --text-light: #c3ccd8; --text-muted: #a3afc0;
+    --border: #2b3a52; --card-bg: #19253a; --toolbar-bg: rgba(25,37,58,0.94);
+    --range-mid: #3a4d6b; --range-off: #2f3f58; --disabled: #3a4a63;
+    --gold-bg: #46381a; --gold-line: #e3aa45; --gold-label: #e3aa45;
+    --shadow: 0 0 0 1px #22314a;
+    --c-ink: #e6ebf2; --c-ink2: #c3ccd8; --c-axis: #a3afc0; --c-grid: #26344a; --c-guide: #3a4d6b;
+    --c-user: #ff7a68; --c-user-text: #ff8a7a; --c-purple: #a3a5ea; --c-teal: #69b3a2;
+    --c-teal-line: #7fcbb9; --c-teal-text: #7fcbb9; --c-halo: #19253a; --c-dots: 170,180,200;
   }
   * { margin:0; padding:0; box-sizing:border-box; }
   body {
-    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-family: var(--sans);
     background: var(--gray-bg); color: var(--text);
     line-height: 1.6; -webkit-font-smoothing: antialiased;
   }
+  h1, h2, h3 { font-family: var(--serif); }
+  a { color: var(--accent); }
+  a:hover { color: var(--accent-hover); }
 
   .container { max-width: var(--max-w); margin: 0 auto; padding: 24px 20px 80px; }
   .card {
@@ -45,12 +76,12 @@
   /* Hero — editorial, restrained */
   .hero {
     text-align: center; padding: 52px 28px 40px;
-    background: #fff;
+    background: var(--card-bg);
     color: var(--text); border-radius: var(--radius); margin-bottom: 24px;
     box-shadow: var(--shadow);
-    border-top: 4px solid var(--green-dark);
+    border-top: 4px solid var(--accent);
   }
-  .hero h1 { font-size: 1.85em; font-weight: 700; margin-bottom: 8px; line-height: 1.22; color: var(--text); }
+  .hero h1 { font-size: 2em; font-weight: 600; margin-bottom: 8px; line-height: 1.22; color: var(--text); }
   .hero .lead-number {
     font-size: 1.3em; font-weight: 400; color: var(--purple);
     margin: 4px 0 20px; line-height: 1.3; font-style: italic;
@@ -70,8 +101,8 @@
     flex: 1; height: 5px; border-radius: 3px;
     background: var(--border); transition: background 0.4s;
   }
-  .progress-bar .step-dot.active { background: var(--green); }
-  .progress-bar .step-dot.done { background: var(--purple); }
+  .progress-bar .step-dot.active { background: var(--accent); }
+  .progress-bar .step-dot.done { background: var(--accent); opacity: 0.45; }
 
   /* Steps */
   .step { display: none; animation: fadeIn 0.35s ease; }
@@ -80,7 +111,7 @@
 
   .step-label {
     font-size: 0.78em; font-weight: 600; text-transform: uppercase;
-    letter-spacing: 0.08em; color: var(--green-dark); margin-bottom: 6px;
+    letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px;
   }
   h2 { font-size: 1.35em; font-weight: 600; margin-bottom: 16px; color: var(--text); }
   h3 { font-size: 1.1em; font-weight: 600; margin-bottom: 14px; }
@@ -101,7 +132,7 @@
   .slider-wrap { position: relative; padding: 0 2px; }
   .slider-value {
     text-align: center; font-size: 2em; font-weight: 700;
-    color: var(--green-dark); margin: 8px 0 4px;
+    color: var(--accent); margin: 8px 0 4px;
     transition: color 0.2s;
   }
   .slider-value.inactive { color: var(--text-muted); font-size: 1.4em; }
@@ -113,15 +144,15 @@
   input[type=range] {
     -webkit-appearance: none; appearance: none;
     width: 100%; height: 6px; border-radius: 3px;
-    background: linear-gradient(90deg, var(--purple) 0%, #ccc 50%, var(--green) 100%);
+    background: linear-gradient(90deg, var(--purple) 0%, var(--range-mid) 50%, var(--green) 100%);
     outline: none; cursor: pointer; transition: opacity 0.2s;
   }
   input[type=range].inactive {
-    background: #d0d0d5; cursor: pointer;
+    background: var(--range-off); cursor: pointer;
   }
   input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
-    background: var(--card-bg); border: 3px solid var(--green-dark);
+    background: var(--card-bg); border: 3px solid var(--accent);
     box-shadow: 0 1px 4px rgba(0,0,0,0.15); cursor: grab;
     transition: opacity 0.15s, transform 0.15s;
   }
@@ -130,11 +161,11 @@
   }
   input[type=range].inactive.hovering::-webkit-slider-thumb {
     opacity: 0.6; transform: scale(1);
-    border-color: #999; background: #f0f0f0;
+    border-color: var(--text-muted); background: var(--gray-bg);
   }
   input[type=range]::-moz-range-thumb {
     width: 22px; height: 22px; border-radius: 50%;
-    background: var(--card-bg); border: 3px solid var(--green-dark);
+    background: var(--card-bg); border: 3px solid var(--accent);
     box-shadow: 0 1px 4px rgba(0,0,0,0.15); cursor: grab;
     transition: opacity 0.15s, transform 0.15s;
   }
@@ -143,10 +174,10 @@
   }
   input[type=range].inactive.hovering::-moz-range-thumb {
     opacity: 0.6; transform: scale(1);
-    border-color: #999; background: #f0f0f0;
+    border-color: var(--text-muted); background: var(--gray-bg);
   }
   input[type=range]:focus-visible {
-    outline: 2px solid var(--green-dark); outline-offset: 4px;
+    outline: 2px solid var(--accent); outline-offset: 4px;
   }
 
   .slider-hint {
@@ -162,14 +193,14 @@
     display: flex; align-items: center; gap: 10px;
     outline: none;
   }
-  .group-option:hover { border-color: var(--green); }
-  .group-option:focus-visible { border-color: var(--green-dark); box-shadow: 0 0 0 2px rgba(61,139,122,0.3); }
-  .group-option.selected { border-color: var(--green-dark); background: var(--green-bg); }
+  .group-option:hover { border-color: var(--accent); }
+  .group-option:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-ring); }
+  .group-option.selected { border-color: var(--accent); background: var(--accent-bg); }
   .group-option .dot {
     width: 18px; height: 18px; border-radius: 50%;
     border: 2px solid var(--border); flex-shrink: 0; transition: all 0.2s;
   }
-  .group-option.selected .dot { border-color: var(--green-dark); background: var(--green-dark); }
+  .group-option.selected .dot { border-color: var(--accent); background: var(--accent); }
   .group-option span { font-size: 0.9em; font-weight: 500; }
   .cleavage-label {
     font-size: 0.82em; font-weight: 600; text-transform: uppercase;
@@ -192,12 +223,12 @@
     font-weight: 600; cursor: pointer; border: none; transition: all 0.2s;
     font-family: inherit;
   }
-  .btn-primary { background: var(--green-dark); color: #fff; flex: 1; }
-  .btn-primary:hover { background: var(--green); }
-  .btn-primary:disabled { background: #bbb; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: var(--on-accent); flex: 1; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:disabled { background: var(--disabled); cursor: not-allowed; }
   .btn-secondary { background: transparent; color: var(--text-light); border: 2px solid var(--border); }
   .btn-secondary:hover { border-color: var(--text-muted); }
-  .btn:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 2px; }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .validation-msg {
     color: var(--red); font-size: 0.85em; margin-top: 8px;
@@ -235,10 +266,10 @@
   .compare-table .group-name { font-weight: 500; }
   .compare-table .ingroup-badge {
     display: inline-block; font-size: 0.65em; font-weight: 700;
-    background: var(--green-dark); color: #fff; padding: 1px 5px;
+    background: var(--green-dark); color: var(--on-green); padding: 1px 5px;
     border-radius: 3px; margin-left: 4px; vertical-align: middle;
   }
-  .err-neg { color: #c0392b; font-weight: 700; }
+  .err-neg { color: var(--red); font-weight: 700; }
   .err-pos { color: var(--green-dark); font-weight: 700; }
   .err-zero { color: var(--text-muted); font-weight: 600; }
 
@@ -267,12 +298,12 @@
   }
   .reveal-btn {
     display: block; width: 100%; padding: 16px 28px; border-radius: var(--radius);
-    font-size: 1em; font-weight: 600; cursor: pointer; border: 2px solid var(--green-dark);
-    background: #fff; color: var(--green-dark); font-family: inherit;
+    font-size: 1em; font-weight: 600; cursor: pointer; border: 2px solid var(--accent);
+    background: var(--card-bg); color: var(--accent); font-family: inherit;
     transition: all 0.2s; margin-top: 12px; text-align: center;
   }
-  .reveal-btn:hover { background: var(--green-dark); color: #fff; }
-  .reveal-btn:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 2px; }
+  .reveal-btn:hover { background: var(--accent); color: var(--on-accent); }
+  .reveal-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .reveal-btn .btn-arrow { margin-left: 8px; transition: transform 0.2s; display: inline-block; }
   .reveal-btn:hover .btn-arrow { transform: translateY(3px); }
 
@@ -281,10 +312,10 @@
   .btn-share {
     padding: 10px 20px; border-radius: 8px; font-size: 0.88em;
     font-weight: 600; cursor: pointer; border: 2px solid var(--border);
-    background: #fff; color: var(--text); font-family: inherit; transition: all 0.2s;
+    background: var(--card-bg); color: var(--text); font-family: inherit; transition: all 0.2s;
   }
-  .btn-share:hover { border-color: var(--green-dark); color: var(--green-dark); }
-  .btn-share.copied { border-color: var(--green-dark); background: var(--green-bg); color: var(--green-dark); }
+  .btn-share:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-share.copied { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
 
   /* Methodology toggle */
   .method-toggle {
@@ -310,37 +341,59 @@
     margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border);
     line-height: 1.7;
   }
-  .footer a { color: var(--green-dark); text-decoration: none; }
+  .footer a { color: var(--accent); }
 
-  .btn-restart { background: var(--purple); color: #fff; margin-top: 16px; }
-  .btn-restart:hover { background: var(--purple-dark); }
+  .btn-restart { background: var(--accent); color: var(--on-accent); margin-top: 16px; }
+  .btn-restart:hover { background: var(--accent-hover); }
 
-  /* Lang toggle */
-  .lang-toggle {
-    position: fixed; top: 12px; right: 16px; z-index: 100;
-    background: rgba(255,255,255,0.92); border: 1px solid var(--border);
-    border-radius: 6px; padding: 4px 10px; font-size: 0.78em;
-    cursor: pointer; font-weight: 500; color: var(--text-light);
-    backdrop-filter: blur(4px);
+  /* Toolbar: language and colour mode */
+  .toolbar { position: fixed; top: 12px; right: 16px; z-index: 100; display: flex; gap: 6px; }
+  .lang-toggle, .theme-toggle {
+    background: var(--toolbar-bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 10px; font-size: 0.82em; font-family: inherit;
+    cursor: pointer; font-weight: 600; color: var(--text-light);
+    backdrop-filter: blur(4px); line-height: 1.4;
   }
-  .lang-toggle:hover { background: #fff; }
+  .theme-toggle { display: inline-flex; align-items: center; padding: 4px 8px; }
+  .theme-toggle svg { width: 16px; height: 16px; }
+  .theme-toggle .moon { display: none; }
+  [data-theme="dark"] .theme-toggle .sun { display: none; }
+  [data-theme="dark"] .theme-toggle .moon { display: inline; }
+  .lang-toggle:hover, .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+  .lang-toggle:focus-visible, .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* Takeaway */
+  /* Takeaway: the finding, in the website's gold */
   .takeaway {
-    border-left: 4px solid var(--green-dark);
-    padding: 20px 24px; margin: 20px 0;
-    background: rgba(105,179,162,0.06);
+    border-left: 4px solid var(--gold-line);
+    padding: 18px 22px; margin: 20px 0;
+    background: var(--gold-bg);
     border-radius: 0 var(--radius) var(--radius) 0;
-    font-size: 0.95em; line-height: 1.7; color: var(--text);
+    font-size: 0.97em; line-height: 1.7; color: var(--text);
   }
+  .takeaway-label { display: block; font-size: 0.72em; font-weight: 700; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--gold-label); margin-bottom: 4px; }
+
+  /* Cite box and credits (all steps) */
+  .cite-box { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 20px 24px; margin-top: 28px; font-size: 0.9em; color: var(--text-light); }
+  .cite-label { font-size: 0.78em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--accent); margin-bottom: 6px; }
+  .cite-text { line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+  .cite-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; align-items: center; }
+  .cite-links .btn-share { padding: 6px 14px; font-size: 0.92em; }
+  .credits { text-align: center; font-size: 0.82em; color: var(--text-muted); margin-top: 18px; line-height: 1.7; }
+  .credits a { color: var(--accent); }
 
   /* ── Mobile ── */
   @media (max-width: 600px) {
     .container { padding: 16px 12px 60px; }
     .card { padding: 20px 16px; }
     .hero { padding: 36px 20px 28px; }
-    .hero h1 { font-size: 1.4em; }
-    .hero .lead-number { font-size: 2.4em; }
+    .hero h1 { font-size: 1.55em; }
+    .toolbar { top: 8px; right: 8px; }
+    .container { padding-top: 52px; }
+    .cite-box { padding: 16px; }
+    .hero .lead-number { font-size: 1.12em; }
     .hero p { font-size: 0.88em; }
     h2 { font-size: 1.15em; }
     .score-row { flex-direction: column; }
@@ -359,7 +412,10 @@
 </head>
 <body>
 
-<button class="lang-toggle" onclick="toggleLang()" id="langBtn" aria-label="Switch language / Sprache wechseln">EN</button>
+<div class="toolbar">
+  <button class="lang-toggle" onclick="toggleLang()" id="langBtn" aria-label="Switch language / Sprache wechseln">EN</button>
+  <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Dunkler Modus" aria-pressed="false"><svg class="sun" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.66-5.66a.5.5 0 0 1 0 .71l-1.41 1.41a.5.5 0 1 1-.71-.7l1.41-1.42a.5.5 0 0 1 .71 0zM4.46 11.54a.5.5 0 0 1 0 .7l-1.41 1.42a.5.5 0 0 1-.71-.71l1.41-1.41a.5.5 0 0 1 .71 0zm9.2 2.12a.5.5 0 0 1-.71 0l-1.41-1.41a.5.5 0 0 1 .7-.71l1.42 1.41a.5.5 0 0 1 0 .71zM4.46 4.46a.5.5 0 0 1-.71 0L2.34 3.05a.5.5 0 1 1 .71-.71l1.41 1.41a.5.5 0 0 1 0 .71z"/></svg><svg class="moon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278z"/></svg></button>
+</div>
 
 <div class="container">
 
@@ -518,6 +574,13 @@
     <div id="resultsContainer"></div>
   </div>
 
+  <!-- CITE BOX AND CREDITS -->
+  <div class="cite-box">
+    <div data-de="<div class=&quot;cite-label&quot;>Zitieren</div><p class=&quot;cite-text&quot;>Lutz, P., &amp; Does, S. (2026). Seeing divides: Citizens’ biased perceptions of political cleavages. <em>Political Behavior</em>. <a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>https://doi.org/10.1007/s11109-026-10181-4</a></p>" data-en="<div class=&quot;cite-label&quot;>Cite</div><p class=&quot;cite-text&quot;>Lutz, P., &amp; Does, S. (2026). Seeing divides: Citizens’ biased perceptions of political cleavages. <em>Political Behavior</em>. <a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>https://doi.org/10.1007/s11109-026-10181-4</a></p>"><div class="cite-label">Zitieren</div><p class="cite-text">Lutz, P., &amp; Does, S. (2026). Seeing divides: Citizens’ biased perceptions of political cleavages. <em>Political Behavior</em>. <a href="https://doi.org/10.1007/s11109-026-10181-4" target="_blank" rel="noopener">https://doi.org/10.1007/s11109-026-10181-4</a></p></div>
+    <div class="cite-links" data-de="<button class=&quot;btn-share&quot; onclick=&quot;copyCitation(this)&quot;>Zitation kopieren</button><a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Artikel</a><a href=&quot;https://doi.org/10.7910/DVN/WIMUVL&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Replikationsdaten</a><a href=&quot;https://philipplutz.org/&quot;>Mehr Forschung auf philipplutz.org</a>" data-en="<button class=&quot;btn-share&quot; onclick=&quot;copyCitation(this)&quot;>Copy citation</button><a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Article</a><a href=&quot;https://doi.org/10.7910/DVN/WIMUVL&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Replication data</a><a href=&quot;https://philipplutz.org/&quot;>More research at philipplutz.org</a>"><button class="btn-share" onclick="copyCitation(this)">Zitation kopieren</button><a href="https://doi.org/10.1007/s11109-026-10181-4" target="_blank" rel="noopener">Artikel</a><a href="https://doi.org/10.7910/DVN/WIMUVL" target="_blank" rel="noopener">Replikationsdaten</a><a href="https://philipplutz.org/">Mehr Forschung auf philipplutz.org</a></div>
+  </div>
+  <p class="credits" data-de="Philipp Lutz und Serena Does · Daten: Befragung von 2.500 Personen in Deutschland (2023) · Finanzierung: nccr – on the move (SNF, 51NF40-182897) · Stand: 18. Dezember 2026" data-en="Philipp Lutz and Serena Does · Data: survey of 2,500 people in Germany (2023) · Funding: nccr – on the move (SNSF grant 51NF40-182897) · Updated 18 December 2026">Philipp Lutz und Serena Does · Daten: Befragung von 2.500 Personen in Deutschland (2023) · Finanzierung: nccr – on the move (SNF, 51NF40-182897) · Stand: 18. Dezember 2026</p>
+
 </div>
 
 <script>
@@ -611,6 +674,18 @@ let userGermans = null;
 let revealStage = 0;
 let resultsData = null;
 
+// Chart colours and font, from the CSS variables of the current colour mode
+const FONT = '"Source Sans 3", -apple-system, system-ui, "Segoe UI", sans-serif';
+let C = {};
+function refreshPalette() {
+  const st = getComputedStyle(document.documentElement), g = n => st.getPropertyValue(n).trim();
+  C = { ink: g('--c-ink'), ink2: g('--c-ink2'), axis: g('--c-axis'), grid: g('--c-grid'), guide: g('--c-guide'),
+        user: g('--c-user'), userText: g('--c-user-text'), purple: g('--c-purple'), teal: g('--c-teal'),
+        tealLine: g('--c-teal-line'), tealText: g('--c-teal-text'), halo: g('--c-halo'), dots: g('--c-dots') };
+}
+function rgba(hex, a) { const h = hex.replace('#', ''); const n = parseInt(h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+refreshPalette();
+
 // ═══════════════════════════════════════════════════════════════
 // MOBILE DETECTION
 // ═══════════════════════════════════════════════════════════════
@@ -631,9 +706,69 @@ function setLang(l) {
     el.innerHTML = el.getAttribute('data-' + lang);
   });
   if (currentStep === 4) buildEstimateSliders();
-  if (currentStep === 5) showResults();
+  if (currentStep === 5) {   // keep the sections the reader has already opened
+    const opened = revealStage; showResults();
+    for (let i = 1; i <= opened; i++) { const el = document.getElementById('reveal-' + i); if (el) el.classList.add('revealed'); }
+    revealStage = opened; redrawCharts();
+  }
+  updateThemeButton();
 }
 function t(de, en) { return lang === 'de' ? de : en; }
+
+// ═══════════════════════════════════════════════════════════════
+// COLOUR MODE
+// ═══════════════════════════════════════════════════════════════
+function setTheme(m, save) {
+  document.documentElement.setAttribute('data-theme', m);
+  if (save) { try { localStorage.setItem('pl-theme', m); } catch (e) {} }
+  updateThemeButton(); refreshPalette(); redrawCharts();
+}
+function toggleTheme() { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); }
+function updateThemeButton() {
+  const b = document.getElementById('themeBtn'); if (!b) return;
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  b.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  b.setAttribute('aria-label', t('Dunkler Modus', 'Dark mode'));
+  b.title = dark ? t('Heller Modus', 'Light mode') : t('Dunkler Modus', 'Dark mode');
+}
+if (window.matchMedia) {
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  const follow = e => { let saved = null; try { saved = localStorage.getItem('pl-theme'); } catch (err) {}
+    if (!saved) setTheme(e.matches ? 'dark' : 'light', false); };
+  if (mq.addEventListener) mq.addEventListener('change', follow);
+}
+
+// Redraw the charts that are on screen (colour mode, window size, web font loaded)
+function redrawCharts() {
+  if (currentStep !== 5 || !resultsData) return;
+  const d = resultsData;
+  if (document.getElementById('reveal-1')?.classList.contains('revealed')) {
+    drawFig2A(d.mp_pers, d.userGermans); drawFig2B(d.userGermans); drawFig2C(d.mp_pers, d.userGermans, d.ego_pred);
+  }
+  if (document.getElementById('reveal-2')?.classList.contains('revealed')) { renderDistCharts(d.errors); renderFpCharts(d.fpData); }
+  if (document.getElementById('reveal-3')?.classList.contains('revealed')) drawPositionChart(d.mp_pers);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CITATION AND DATA
+// ═══════════════════════════════════════════════════════════════
+const CITATION = 'Lutz, P., & Does, S. (2026). Seeing divides: Citizens’ biased perceptions of political cleavages. Political Behavior. https://doi.org/10.1007/s11109-026-10181-4';
+function copyCitation(btn) {
+  const label = btn.textContent;
+  navigator.clipboard.writeText(CITATION).then(() => {
+    btn.classList.add('copied'); btn.textContent = t('✓ Kopiert', '✓ Copied');
+    setTimeout(() => { btn.classList.remove('copied'); btn.textContent = label; }, 2500);
+  }).catch(() => prompt(t('Zitation kopieren:', 'Copy citation:'), CITATION));
+}
+function downloadTable() {
+  if (!resultsData) return;
+  const rows = [[t('Gruppe', 'Group'), t('Ihre Schätzung', 'Your estimate'), t('Tatsächlich', 'Actual'), t('Ihr Fehler', 'Your error'), t('Befragte', 'Survey'), t('Eigene Gruppe', 'In-group')]];
+  resultsData.errors.forEach(e => rows.push([e.name[lang], e.estimate.toFixed(1), e.actual.toFixed(1), e.error.toFixed(1), e.perceived_mean.toFixed(1), e.isIngroup ? 1 : 0]));
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'bias_explorer_' + lang + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
 
 // ═══════════════════════════════════════════════════════════════
 // CLICK-TO-ACTIVATE SLIDERS
@@ -949,7 +1084,7 @@ function showResults() {
       <!-- Panel A: Egocentric bias -->
       <div class="card">
         <div class="result-section">
-          <div style="background:rgba(105,179,162,0.12);border-radius:8px;padding:8px 14px;margin-bottom:12px;font-weight:600;color:var(--green-dark);font-size:0.92em">${t('A. Egozentrismus-Verzerrung','A. Egocentric bias')}</div>
+          <div style="background:var(--green-bg);border-radius:8px;padding:8px 14px;margin-bottom:12px;font-weight:600;color:var(--green-dark);font-size:0.92em">${t('A. Egozentrismus-Verzerrung','A. Egocentric bias')}</div>
           <div class="decomp-canvas-wrap">
             <canvas id="canvasEgo" width="680" height="380" aria-label="${t('Streudiagramm: Zusammenhang zwischen eigener Einstellung und wahrgenommener öffentlicher Meinung. Die Regressionslinie zeigt den egozentrischen Projektionseffekt.','Scatter plot showing the relationship between personal attitude and perceived public opinion. The regression line shows the egocentric projection effect.')}"></canvas>
           </div>
@@ -965,7 +1100,7 @@ function showResults() {
       <!-- Panel B: Negativity bias -->
       <div class="card">
         <div class="result-section">
-          <div style="background:rgba(64,64,128,0.10);border-radius:8px;padding:8px 14px;margin-bottom:12px;font-weight:600;color:var(--purple);font-size:0.92em">${t('B. Negativitäts-Verzerrung','B. Negativity bias')}</div>
+          <div style="background:var(--purple-bg);border-radius:8px;padding:8px 14px;margin-bottom:12px;font-weight:600;color:var(--purple);font-size:0.92em">${t('B. Negativitäts-Verzerrung','B. Negativity bias')}</div>
           <div class="decomp-canvas-wrap">
             <canvas id="canvasCons" width="680" height="300" aria-label="${t('Zwei Verteilungskurven: tatsächliche vs. wahrgenommene Einstellungen. Die lila Fläche zeigt die systematische Unterschätzung.','Two distribution curves: actual vs. perceived attitudes. The purple area shows the systematic underestimation.')}"></canvas>
           </div>
@@ -981,7 +1116,7 @@ function showResults() {
       <!-- Panel C: Decomposition -->
       <div class="card">
         <div class="result-section">
-          <div style="background:#f0f0f3;border-radius:8px;padding:8px 14px;margin-bottom:12px;font-weight:600;color:#333;font-size:0.92em">${t('C. Verzerrungszerlegung','C. Bias decomposition')}</div>
+          <div style="background:var(--gray-bg);border-radius:8px;padding:8px 14px;margin-bottom:12px;font-weight:600;color:var(--text);font-size:0.92em">${t('C. Verzerrungszerlegung','C. Bias decomposition')}</div>
           <div class="decomp-canvas-wrap">
             <canvas id="canvasDecomp" width="680" height="400" aria-label="${t('Zerlegung des Wahrnehmungsfehlers in Egozentrismus- und Negativitätskomponenten mit Ihrer Position als roter Punkt.','Decomposition of the perception error into egocentric and negativity components with your position as a red dot.')}"></canvas>
           </div>
@@ -1032,6 +1167,7 @@ function showResults() {
             </tbody>
           </table>
           </div>
+          <div class="share-row"><button class="btn-share" onclick="downloadTable()">${t('Tabelle als CSV herunterladen', 'Download table (CSV)')}</button></div>
         </div>
       </div>
 
@@ -1077,7 +1213,7 @@ function showResults() {
       </div>
 
       <div class="card">
-        <div class="takeaway">
+        <div class="takeaway"><span class="takeaway-label">${t('In Kürze', 'In brief')}</span>
           ${t(
             "Die Deutschen stehen Migration deutlich positiver gegenüber, als die meisten vermuten — der tatsächliche Durchschnitt liegt bei 5,2 auf einer Skala von 0 bis 10, doch die Befragten schätzten ihn auf 3,8. Zugleich überschätzen wir die Polarisierung: Der größte Graben verläuft nicht zwischen Menschen mit und ohne Migrationshintergrund (Differenz: 1,5 Punkte), sondern zwischen politischen Lagern — zwischen Grünen- und AfD-Anhänger·innen (4,3 Punkte). Der vermeintliche gesellschaftliche Konflikt um Migration ist vor allem ein politischer Wertekonflikt. Das hat Konsequenzen: Was wir für die vorherrschende Meinung halten, prägt normative Erwartungen — und beeinflusst, ob und wie wir uns äußern und politisch engagieren.",
             "Germans are considerably more positive about migration than most people assume — the actual average is 5.2 on a 0 to 10 scale, yet survey respondents estimated it at 3.8. At the same time, we overestimate polarization: the largest divide is not between people with and without a migration background (a gap of 1.5 points) but between political camps — Green and AfD supporters (4.3 points). The perceived societal conflict over migration is primarily a political value conflict. This matters: what we believe to be the prevailing opinion shapes normative expectations — and influences whether and how we express ourselves and engage politically."
@@ -1105,8 +1241,8 @@ function showResults() {
             'The data come from a representative online survey of 2,500 people in Germany, conducted in 2023 by Respondi. Respondents were quota-sampled by age, gender, region, and education. The attitude scale ranges from 0 (very bad) to 10 (very good). Perception questions asked respondents to estimate what various social groups think about migration on the same scale.'
           )}</p>
           <p style="margin-top:8px">${t(
-            'Vollständige Details finden Sie in: Lutz, P. & Does, S. (2026). Seeing Divides: Citizens\' Biased Perceptions of Political Cleavages. <em>Political Behavior</em>. <a href="https://link.springer.com/article/10.1007/s11109-026-10181-4" target="_blank" rel="noopener">Zum Artikel &rarr;</a>',
-            'Full details in: Lutz, P. & Does, S. (2026). Seeing Divides: Citizens\' Biased Perceptions of Political Cleavages. <em>Political Behavior</em>. <a href="https://link.springer.com/article/10.1007/s11109-026-10181-4" target="_blank" rel="noopener">Read the article &rarr;</a>'
+            'Vollständige Details finden Sie in: Lutz, P. & Does, S. (2026). Seeing Divides: Citizens\' Biased Perceptions of Political Cleavages. <em>Political Behavior</em>. <a href="https://doi.org/10.1007/s11109-026-10181-4" target="_blank" rel="noopener">Zum Artikel &rarr;</a>',
+            'Full details in: Lutz, P. & Does, S. (2026). Seeing Divides: Citizens\' Biased Perceptions of Political Cleavages. <em>Political Behavior</em>. <a href="https://doi.org/10.1007/s11109-026-10181-4" target="_blank" rel="noopener">Read the article &rarr;</a>'
           )}</p>
         </div>
       </div>
@@ -1168,10 +1304,10 @@ function initCanvas(canvas, W, H) {
 }
 
 function drawUserDot(ctx, cx, cy, label, labelOffsetY) {
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#e74c3c'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI*2); ctx.stroke();
-  ctx.fillStyle = '#e74c3c'; ctx.font = `bold ${cfs(11)}px Inter`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.halo; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = C.user; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = C.halo; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = C.userText; ctx.font = `bold ${cfs(11)}px ${FONT}`; ctx.textAlign = 'center';
   ctx.fillText(label, cx, cy + (labelOffsetY || -14));
 }
 
@@ -1202,21 +1338,21 @@ function drawFig2A(mp_pers, userGermans) {
   const sy = v => pad.top + ch - (v / 10) * ch;
 
   // Grid
-  ctx.strokeStyle = '#eee'; ctx.lineWidth = 0.5;
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 0.5;
   for (let i = 0; i <= 10; i += 2) {
     ctx.beginPath(); ctx.moveTo(pad.left, sy(i)); ctx.lineTo(W-pad.right, sy(i)); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(sx(i), pad.top); ctx.lineTo(sx(i), pad.top+ch); ctx.stroke();
   }
 
   // Axis labels
-  ctx.fillStyle = '#999'; ctx.font = `${cfs(10)}px Inter`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.axis; ctx.font = `${cfs(10)}px ${FONT}`; ctx.textAlign = 'center';
   for (let i = 0; i <= 10; i += 2) {
     ctx.fillText(i.toString(), sx(i), H - pad.bottom + 18);
     ctx.textAlign = 'right';
     ctx.fillText(i.toString(), pad.left - 8, sy(i) + 4);
     ctx.textAlign = 'center';
   }
-  ctx.fillStyle = '#666'; ctx.font = `${cfs(11)}px Inter`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.ink2; ctx.font = `${cfs(11)}px ${FONT}`; ctx.textAlign = 'center';
   ctx.fillText(t('Eigene Einstellung (← schlecht · gut →)', 'Personal attitude (← bad · good →)'), W/2, H - 4);
   ctx.save(); ctx.translate(14, H/2); ctx.rotate(-Math.PI/2);
   ctx.fillText(t('Wahrgenommene öffentliche Einstellung', 'Perceived public attitude'), 0, 0);
@@ -1229,28 +1365,28 @@ function drawFig2A(mp_pers, userGermans) {
       const n = SCATTER_BINS[px][py];
       if (n === 0) continue;
       const alpha = 0.08 + 0.55 * (n / maxBin);
-      ctx.fillStyle = `rgba(100,100,120,${alpha})`;
+      ctx.fillStyle = `rgba(${C.dots},${alpha})`;
       const r = 2.5 + 5 * Math.sqrt(n / maxBin);
       ctx.beginPath(); ctx.arc(sx(px), sy(py), r, 0, Math.PI*2); ctx.fill();
     }
   }
 
   // 45° reference line
-  ctx.setLineDash([5, 4]); ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1;
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = C.guide; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(sx(0), sy(0)); ctx.lineTo(sx(10), sy(10)); ctx.stroke();
   ctx.setLineDash([]);
 
   // Regression line
   const b0 = DATA.overall.ego_intercept, b1 = DATA.overall.ego_slope;
-  ctx.strokeStyle = '#69b3a2'; ctx.lineWidth = 3;
+  ctx.strokeStyle = C.teal; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(sx(0), sy(b0)); ctx.lineTo(sx(10), sy(b0 + b1*10)); ctx.stroke();
 
   // Regression equation
-  ctx.fillStyle = '#333'; ctx.font = `bold ${cfs(11)}px Inter`; ctx.textAlign = 'left';
+  ctx.fillStyle = C.ink2; ctx.font = `bold ${cfs(11)}px ${FONT}`; ctx.textAlign = 'left';
   ctx.fillText(`ŷ = ${b0.toFixed(2)} + ${b1.toFixed(2)}·x`, sx(0.5), sy(9));
 
   // Midpoint reference
-  ctx.strokeStyle = '#ddd'; ctx.lineWidth = 0.5; ctx.setLineDash([2, 2]);
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 0.5; ctx.setLineDash([2, 2]);
   ctx.beginPath(); ctx.moveTo(sx(5), pad.top); ctx.lineTo(sx(5), pad.top+ch); ctx.stroke();
   ctx.setLineDash([]);
 
@@ -1275,15 +1411,15 @@ function drawFig2B(userGermans) {
   const sy = v => pad.top + ch - (v / maxD) * ch;
 
   // Grid
-  ctx.strokeStyle = '#eee'; ctx.lineWidth = 0.5;
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 0.5;
   for (let i = 0; i <= 10; i += 2) {
     ctx.beginPath(); ctx.moveTo(sx(i), pad.top); ctx.lineTo(sx(i), pad.top+ch); ctx.stroke();
   }
 
   // X-axis labels
-  ctx.fillStyle = '#999'; ctx.font = `${cfs(10)}px Inter`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.axis; ctx.font = `${cfs(10)}px ${FONT}`; ctx.textAlign = 'center';
   for (let i = 0; i <= 10; i += 2) ctx.fillText(i.toString(), sx(i), H - pad.bottom + 18);
-  ctx.fillStyle = '#666'; ctx.font = `${cfs(11)}px Inter`;
+  ctx.fillStyle = C.ink2; ctx.font = `${cfs(11)}px ${FONT}`;
   ctx.fillText(t('Einstellung zur Migration (← schlecht · gut →)', 'Migration attitude (← bad · good →)'), W/2, H - 4);
 
   // Draw density curves
@@ -1304,46 +1440,46 @@ function drawFig2B(userGermans) {
   }
 
   // Actual attitudes (dark teal — distinct from perceived)
-  drawDensity(PERS_DENSITY, 'rgba(61,139,122,0.25)', 'rgba(61,139,122,0.7)');
+  drawDensity(PERS_DENSITY, rgba(C.tealLine, 0.25), rgba(C.tealLine, 0.7));
   // Perceived attitudes (purple-tinted — distinct from actual)
-  drawDensity(PERC_DENSITY, 'rgba(64,64,128,0.18)', 'rgba(64,64,128,0.5)');
+  drawDensity(PERC_DENSITY, rgba(C.purple, 0.18), rgba(C.purple, 0.5));
 
   const actual = DATA.overall.mean_personal;
   const meanPerc = DATA.overall.mean_perceived;
 
   // Mean lines
-  ctx.strokeStyle = '#3d8b7a'; ctx.lineWidth = 2; ctx.setLineDash([5,3]);
+  ctx.strokeStyle = C.tealLine; ctx.lineWidth = 2; ctx.setLineDash([5,3]);
   ctx.beginPath(); ctx.moveTo(sx(actual), pad.top); ctx.lineTo(sx(actual), pad.top+ch); ctx.stroke();
-  ctx.strokeStyle = '#404080'; ctx.lineWidth = 2;
+  ctx.strokeStyle = C.purple; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(sx(meanPerc), pad.top); ctx.lineTo(sx(meanPerc), pad.top+ch); ctx.stroke();
   ctx.setLineDash([]);
 
   // Mean labels
-  ctx.fillStyle = '#3d8b7a'; ctx.font = `bold ${cfs(10)}px Inter`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.tealText; ctx.font = `bold ${cfs(10)}px ${FONT}`; ctx.textAlign = 'center';
   ctx.fillText(actual.toFixed(1), sx(actual), pad.top + 14);
-  ctx.fillStyle = '#404080'; ctx.fillText(meanPerc.toFixed(1), sx(meanPerc), pad.top + 14);
+  ctx.fillStyle = C.purple; ctx.fillText(meanPerc.toFixed(1), sx(meanPerc), pad.top + 14);
 
   // Gap band
-  ctx.fillStyle = 'rgba(64,64,128,0.15)';
+  ctx.fillStyle = rgba(C.purple, 0.15);
   ctx.fillRect(sx(meanPerc), pad.top + 20, sx(actual) - sx(meanPerc), ch - 30);
 
   // Delta label
   const bias = actual - meanPerc;
-  ctx.fillStyle = '#404080'; ctx.font = `bold ${cfs(12)}px Inter`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.purple; ctx.font = `bold ${cfs(12)}px ${FONT}`; ctx.textAlign = 'center';
   ctx.fillText('Δ = ' + bias.toFixed(1), (sx(actual) + sx(meanPerc)) / 2, pad.top + ch / 2);
 
   // Legend (with distinct colors)
   const lgX = W - 210, lgY = pad.top + 8;
-  ctx.fillStyle = 'rgba(61,139,122,0.4)'; ctx.fillRect(lgX, lgY, 12, 12);
-  ctx.fillStyle = '#3d8b7a'; ctx.font = `${cfs(10)}px Inter`; ctx.textAlign = 'left';
+  ctx.fillStyle = rgba(C.tealLine, 0.4); ctx.fillRect(lgX, lgY, 12, 12);
+  ctx.fillStyle = C.tealText; ctx.font = `${cfs(10)}px ${FONT}`; ctx.textAlign = 'left';
   ctx.fillText(t('Tatsächliche Einstellungen', 'Actual attitudes'), lgX + 16, lgY + 10);
-  ctx.fillStyle = 'rgba(64,64,128,0.35)'; ctx.fillRect(lgX, lgY + 18, 12, 12);
-  ctx.fillStyle = '#404080'; ctx.fillText(t('Wahrgenommene Einstellungen', 'Perceived attitudes'), lgX + 16, lgY + 28);
+  ctx.fillStyle = rgba(C.purple, 0.35); ctx.fillRect(lgX, lgY + 18, 12, 12);
+  ctx.fillStyle = C.purple; ctx.fillText(t('Wahrgenommene Einstellungen', 'Perceived attitudes'), lgX + 16, lgY + 28);
 
   // User's line
-  ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+  ctx.strokeStyle = C.user; ctx.lineWidth = 2.5; ctx.setLineDash([]);
   ctx.beginPath(); ctx.moveTo(sx(userGermans), pad.top); ctx.lineTo(sx(userGermans), pad.top + ch); ctx.stroke();
-  ctx.fillStyle = '#e74c3c'; ctx.font = `bold ${cfs(10)}px Inter`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.userText; ctx.font = `bold ${cfs(10)}px ${FONT}`; ctx.textAlign = 'center';
   const userLblX2B = (Math.abs(sx(userGermans) - sx(actual)) < 40 || Math.abs(sx(userGermans) - sx(meanPerc)) < 40)
     ? (userGermans > actual ? sx(userGermans) + 30 : sx(userGermans) - 30) : sx(userGermans);
   ctx.fillText(t('Sie: ','You: ') + userGermans, userLblX2B, pad.top - 5);
@@ -1369,19 +1505,19 @@ function drawFig2C(mp_pers, userGermans, ego_pred) {
   const meanPerc = DATA.overall.mean_perceived;
 
   // Grid
-  ctx.strokeStyle = '#eee'; ctx.lineWidth = 0.5;
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 0.5;
   for (let i = 0; i <= 10; i += 2) {
     ctx.beginPath(); ctx.moveTo(pad.left, sy(i)); ctx.lineTo(W-pad.right, sy(i)); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(sx(i), pad.top); ctx.lineTo(sx(i), pad.top+ch); ctx.stroke();
   }
 
   // Axis labels
-  ctx.fillStyle = '#999'; ctx.font = `${cfs(10)}px Inter`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.axis; ctx.font = `${cfs(10)}px ${FONT}`; ctx.textAlign = 'center';
   for (let i = 0; i <= 10; i += 2) {
     ctx.fillText(i.toString(), sx(i), H - pad.bottom + 18);
     ctx.textAlign = 'right'; ctx.fillText(i.toString(), pad.left - 8, sy(i) + 4); ctx.textAlign = 'center';
   }
-  ctx.fillStyle = '#666'; ctx.font = `${cfs(11)}px Inter`;
+  ctx.fillStyle = C.ink2; ctx.font = `${cfs(11)}px ${FONT}`;
   ctx.fillText(t('Eigene Einstellung (← schlecht · gut →)', 'Personal attitude (← bad · good →)'), W/2, H - 4);
   ctx.save(); ctx.translate(14, H/2); ctx.rotate(-Math.PI/2);
   ctx.fillText(t('Wahrgenommene öffentliche Einstellung', 'Perceived public attitude'), 0, 0);
@@ -1393,32 +1529,32 @@ function drawFig2C(mp_pers, userGermans, ego_pred) {
       const n = SCATTER_BINS[px][py];
       if (n === 0) continue;
       const alpha = 0.04 + 0.15 * (n / 172);
-      ctx.fillStyle = `rgba(100,100,120,${alpha})`;
+      ctx.fillStyle = `rgba(${C.dots},${alpha})`;
       const r = 2 + 4 * Math.sqrt(n / 172);
       ctx.beginPath(); ctx.arc(sx(px), sy(py), r, 0, Math.PI*2); ctx.fill();
     }
   }
 
   // Actual mean horizontal line (black dashed)
-  ctx.setLineDash([6, 4]); ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 4]); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(pad.left, sy(actual)); ctx.lineTo(W-pad.right, sy(actual)); ctx.stroke();
   ctx.setLineDash([]);
 
   // Mean perceived horizontal line (purple)
-  ctx.strokeStyle = '#404080'; ctx.lineWidth = 2;
+  ctx.strokeStyle = C.purple; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(sx(0), sy(meanPerc)); ctx.lineTo(sx(10), sy(meanPerc)); ctx.stroke();
 
   // Regression line (green)
-  ctx.strokeStyle = '#69b3a2'; ctx.lineWidth = 2.5;
+  ctx.strokeStyle = C.teal; ctx.lineWidth = 2.5;
   const regY0 = b0, regY10 = b0 + b1 * 10;
   ctx.beginPath(); ctx.moveTo(sx(0), sy(regY0)); ctx.lineTo(sx(10), sy(regY10)); ctx.stroke();
 
   // Purple area: negativity bias (between actual and perceived mean)
-  ctx.fillStyle = 'rgba(64,64,128,0.22)';
+  ctx.fillStyle = rgba(C.purple, 0.22);
   ctx.fillRect(sx(0), sy(actual), sx(10) - sx(0), sy(meanPerc) - sy(actual));
 
   // Green area: egocentric (between regression and perceived mean)
-  ctx.fillStyle = 'rgba(105,179,162,0.22)';
+  ctx.fillStyle = rgba(C.teal, 0.22);
   ctx.beginPath();
   ctx.moveTo(sx(0), sy(meanPerc));
   ctx.lineTo(sx(0), sy(regY0));
@@ -1427,17 +1563,17 @@ function drawFig2C(mp_pers, userGermans, ego_pred) {
   ctx.closePath(); ctx.fill();
 
   // Labels for areas
-  ctx.fillStyle = '#404080'; ctx.font = `bold ${cfs(13)}px Inter`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.purple; ctx.font = `bold ${cfs(13)}px ${FONT}`; ctx.textAlign = 'center';
   ctx.fillText(t('Negativitäts-Verzerrung', 'Negativity bias'), sx(3), sy((actual + meanPerc)/2) + 5);
-  ctx.fillStyle = '#3d8b7a'; ctx.font = `bold ${cfs(13)}px Inter`;
+  ctx.fillStyle = C.tealText; ctx.font = `bold ${cfs(13)}px ${FONT}`;
   ctx.fillText(t('Egozentrismus-Verzerrung', 'Egocentric bias'), sx(7.5), sy(1.8));
 
   // Label: mean public attitude
-  ctx.fillStyle = '#222'; ctx.font = `${cfs(10)}px Inter`; ctx.textAlign = 'left';
+  ctx.fillStyle = C.ink; ctx.font = `${cfs(10)}px ${FONT}`; ctx.textAlign = 'left';
   ctx.fillText(t('Tatsächlicher Durchschnitt: ', 'Actual mean: ') + actual.toFixed(1), sx(0.1), sy(actual) - 6);
 
   // Vertical line at user's x
-  ctx.setLineDash([2, 2]); ctx.strokeStyle = 'rgba(231,76,60,0.3)'; ctx.lineWidth = 1;
+  ctx.setLineDash([2, 2]); ctx.strokeStyle = rgba(C.user, 0.3); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(sx(mp_pers), pad.top); ctx.lineTo(sx(mp_pers), pad.top+ch); ctx.stroke();
   ctx.setLineDash([]);
 
@@ -1498,12 +1634,12 @@ function drawHistogram(canvas, hist, userEst, actualMean, surveyMean) {
   const barW = cw / 11 - 2;
 
   // Grid
-  ctx.strokeStyle = '#e8e8e8'; ctx.lineWidth = 0.5;
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 0.5;
   for (let i = 0; i <= 4; i++) {
     const y = pad.top + ch - (ch * (i * 0.1) / maxVal);
     if (y >= pad.top) {
       ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
-      ctx.fillStyle = '#aaa'; ctx.font = `${fs(10)}px Inter`; ctx.textAlign = 'right';
+      ctx.fillStyle = C.axis; ctx.font = `${fs(10)}px ${FONT}`; ctx.textAlign = 'right';
       ctx.fillText((i * 10) + '%', pad.left - 6, y + 4);
     }
   }
@@ -1513,34 +1649,34 @@ function drawHistogram(canvas, hist, userEst, actualMean, surveyMean) {
     const bx = pad.left + (i / 11) * cw + 1;
     const h = (hist[i] / maxVal) * ch;
     const y = pad.top + ch - h;
-    ctx.fillStyle = 'rgba(105,179,162,0.45)';
+    ctx.fillStyle = rgba(C.teal, 0.45);
     ctx.fillRect(bx, y, barW, h);
-    ctx.strokeStyle = 'rgba(61,139,122,0.5)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = rgba(C.tealLine, 0.5); ctx.lineWidth = 1;
     ctx.strokeRect(bx, y, barW, h);
-    ctx.fillStyle = '#999'; ctx.font = `${fs(10)}px Inter`; ctx.textAlign = 'center';
+    ctx.fillStyle = C.axis; ctx.font = `${fs(10)}px ${FONT}`; ctx.textAlign = 'center';
     ctx.fillText(i.toString(), bx + barW / 2, pad.top + ch + 20);
   }
 
   const barCenter = i => pad.left + (i / 11) * cw + 1 + barW / 2;
 
   // Actual mean (black dashed)
-  ctx.setLineDash([4, 3]); ctx.strokeStyle = '#222'; ctx.lineWidth = 2;
+  ctx.setLineDash([4, 3]); ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(barCenter(actualMean), pad.top); ctx.lineTo(barCenter(actualMean), pad.top + ch); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = '#222'; ctx.font = `bold ${fs(10)}px Inter`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.ink; ctx.font = `bold ${fs(10)}px ${FONT}`; ctx.textAlign = 'center';
   ctx.fillText(t('Ø','Avg') + ' ' + actualMean.toFixed(1), barCenter(actualMean), pad.top - 8);
 
   // User estimate (red solid)
-  ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 2.5;
+  ctx.strokeStyle = C.user; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(barCenter(userEst), pad.top); ctx.lineTo(barCenter(userEst), pad.top + ch); ctx.stroke();
   const estLblX = Math.abs(barCenter(userEst) - barCenter(actualMean)) < 55
     ? (userEst > actualMean ? barCenter(userEst) + 45 : barCenter(userEst) - 45) : barCenter(userEst);
-  ctx.fillStyle = '#e74c3c'; ctx.font = `bold ${fs(10)}px Inter`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.userText; ctx.font = `bold ${fs(10)}px ${FONT}`; ctx.textAlign = 'center';
   ctx.fillText(t('Sie','You') + ' ' + userEst, estLblX, pad.top - 8);
 
   // Error shading
   if (Math.abs(userEst - actualMean) > 0.3) {
-    ctx.fillStyle = 'rgba(231,76,60,0.10)';
+    ctx.fillStyle = rgba(C.user, 0.10);
     const x1 = Math.min(barCenter(userEst), barCenter(actualMean));
     const x2 = Math.max(barCenter(userEst), barCenter(actualMean));
     ctx.fillRect(x1, pad.top, x2 - x1, ch);
@@ -1577,7 +1713,7 @@ function animateFpBar(canvas, fp) {
   ctx.scale(dpr, dpr);
 
   const maxGap = Math.max(fp.perceivedGap, fp.surveyGap, fp.actualGap, 5) * 1.15;
-  const barLeft = isMobile() ? 130 : 180;
+  const barLeft = isMobile() ? 235 : 180;
   const barRight = W - 20;
   const barW = barRight - barLeft;
   const scale = v => barLeft + (v / maxGap) * barW;
@@ -1585,9 +1721,9 @@ function animateFpBar(canvas, fp) {
   const gap = 6;
 
   const rows = [
-    { label: t('Ihre Schätzung', 'Your estimate'), val: fp.perceivedGap, color: '#e74c3c' },
-    { label: t('Befragte im Schnitt', 'Survey average'), val: fp.surveyGap, color: '#404080' },
-    { label: t('Tatsächlicher Abstand', 'Actual gap'), val: fp.actualGap, color: '#222' }
+    { label: t('Ihre Schätzung', 'Your estimate'), val: fp.perceivedGap, color: C.user },
+    { label: t('Befragte im Schnitt', 'Survey average'), val: fp.surveyGap, color: C.purple },
+    { label: t('Tatsächlicher Abstand', 'Actual gap'), val: fp.actualGap, color: C.ink, solid: true }
   ];
 
   let progress = 0;
@@ -1605,19 +1741,19 @@ function animateFpBar(canvas, fp) {
       const targetW = scale(r.val) - barLeft;
       const w = targetW * ease;
 
-      ctx.fillStyle = r.color + '33';
+      ctx.fillStyle = r.solid ? rgba(r.color, 0.72) : r.color + '33';
       ctx.beginPath();
       ctx.roundRect(barLeft, y, Math.max(w, 3), barH, 3);
       ctx.fill();
 
-      ctx.fillStyle = r.color; ctx.font = `bold ${cfs(12)}px Inter`; ctx.textAlign = 'left';
+      ctx.fillStyle = r.color; ctx.font = `bold ${cfs(12)}px ${FONT}`; ctx.textAlign = 'left';
       if (progress > 0.5) {
         ctx.globalAlpha = (progress - 0.5) * 2;
         ctx.fillText(r.val.toFixed(1), barLeft + Math.max(w, 3) + 8, y + 14);
         ctx.globalAlpha = 1;
       }
 
-      ctx.fillStyle = '#555'; ctx.font = `${cfs(11)}px Inter`; ctx.textAlign = 'right';
+      ctx.fillStyle = C.ink2; ctx.font = `${cfs(11)}px ${FONT}`; ctx.textAlign = 'right';
       ctx.fillText(r.label, barLeft - 10, y + 14);
     });
 
@@ -1647,12 +1783,12 @@ function drawPositionChart(mp_pers) {
   const barW = cw / 11 - 2;
 
   // Grid
-  ctx.strokeStyle = '#e8e8e8'; ctx.lineWidth = 0.5;
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 0.5;
   for (let i = 0; i <= 4; i++) {
     const y = pad.top + ch - (ch * (i * 0.1) / maxVal);
     if (y >= pad.top) {
       ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
-      ctx.fillStyle = '#aaa'; ctx.font = `${cfs(10)}px Inter`; ctx.textAlign = 'right';
+      ctx.fillStyle = C.axis; ctx.font = `${cfs(10)}px ${FONT}`; ctx.textAlign = 'right';
       ctx.fillText((i * 10) + '%', pad.left - 6, y + 3.5);
     }
   }
@@ -1663,29 +1799,29 @@ function drawPositionChart(mp_pers) {
     const h = (hist[i] / maxVal) * ch;
     const y = pad.top + ch - h;
     const isUser = Math.round(mp_pers) === i;
-    ctx.fillStyle = isUser ? 'rgba(231,76,60,0.5)' : 'rgba(100,100,140,0.35)';
+    ctx.fillStyle = isUser ? rgba(C.user, 0.5) : `rgba(${C.dots},0.35)`;
     ctx.fillRect(bx, y, barW, h);
-    ctx.strokeStyle = isUser ? 'rgba(231,76,60,0.8)' : 'rgba(80,80,120,0.4)';
+    ctx.strokeStyle = isUser ? rgba(C.user, 0.8) : `rgba(${C.dots},0.45)`;
     ctx.lineWidth = isUser ? 2 : 1;
     ctx.strokeRect(bx, y, barW, h);
-    ctx.fillStyle = isUser ? '#e74c3c' : '#999';
-    ctx.font = isUser ? `bold ${cfs(11)}px Inter` : `${cfs(10)}px Inter`;
+    ctx.fillStyle = isUser ? C.userText : C.axis;
+    ctx.font = isUser ? `bold ${cfs(11)}px ${FONT}` : `${cfs(10)}px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.fillText(i.toString(), bx + barW / 2, pad.top + ch + 16);
   }
 
   // User arrow
   const userX = pad.left + (mp_pers / 11) * cw + 1 + barW / 2;
-  drawTriangle(ctx, userX, pad.top - 2, '#e74c3c', 'down');
-  ctx.fillStyle = '#e74c3c'; ctx.font = `bold ${cfs(11)}px Inter`; ctx.textAlign = 'center';
+  drawTriangle(ctx, userX, pad.top - 2, C.user, 'down');
+  ctx.fillStyle = C.userText; ctx.font = `bold ${cfs(11)}px ${FONT}`; ctx.textAlign = 'center';
   ctx.fillText(t('Sie', 'You'), userX, pad.top - 12);
 
   // Mean line
   const meanX = pad.left + (DATA.overall.mean_personal / 11) * cw + 1 + barW / 2;
-  ctx.setLineDash([4, 3]); ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(meanX, pad.top); ctx.lineTo(meanX, pad.top + ch); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = '#222'; ctx.font = `${cfs(10)}px Inter`;
+  ctx.fillStyle = C.ink; ctx.font = `${cfs(10)}px ${FONT}`;
   ctx.fillText('Ø ' + DATA.overall.mean_personal.toFixed(1), meanX, pad.top - 5);
 }
 
@@ -1885,25 +2021,10 @@ if (!loadFromUrl()) {
 }
 
 // Resize listener for canvas redraw
-window.addEventListener('resize', () => {
-  if (currentStep === 5 && resultsData) {
-    // Redraw visible canvases on resize (for mobile font scaling)
-    const d = resultsData;
-    if (document.getElementById('reveal-1')?.classList.contains('revealed')) {
-      drawFig2A(d.mp_pers, d.userGermans);
-      drawFig2B(d.userGermans);
-      drawFig2C(d.mp_pers, d.userGermans, d.ego_pred);
-    }
-    if (document.getElementById('reveal-2')?.classList.contains('revealed')) {
-      renderDistCharts(d.errors);
-      renderFpCharts(d.fpData);
-    }
-    if (document.getElementById('reveal-3')?.classList.contains('revealed')) {
-      drawPositionChart(d.mp_pers);
-    }
-  }
-  postHeight();
-});
+window.addEventListener('resize', () => { redrawCharts(); postHeight(); });
+// Redraw once the site font has loaded (shared links draw the charts at once)
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => redrawCharts());
+updateThemeButton();
 </script>
 </body>
 </html>
