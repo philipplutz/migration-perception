@@ -8,6 +8,14 @@
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Wie die Deutschen über Einwanderung denken">
 <meta property="og:description" content="Testen Sie, wie gut Sie die Einstellungen der Deutschen einschätzen — und entdecken Sie die systematischen Verzerrungen, die unsere Wahrnehmung prägen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://philipplutz.github.io/migration-perception/bias_explorer.html">
+<meta property="og:image" content="https://philipplutz.github.io/migration-perception/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Visitor statistics: GoatCounter, without cookies (same dashboard as philipplutz.org) -->
+<script data-goatcounter="https://philipplutz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <title>Wie die Deutschen über Einwanderung denken — und wie wir uns dabei verschätzen</title>
 <script>
   // Colour mode before the first paint: the reader's saved choice, otherwise the system setting
@@ -346,8 +354,31 @@
   .btn-restart { background: var(--accent); color: var(--on-accent); margin-top: 16px; }
   .btn-restart:hover { background: var(--accent-hover); }
 
-  /* Toolbar: language and colour mode */
-  .toolbar { position: fixed; top: 12px; right: 16px; z-index: 100; display: flex; gap: 6px; }
+  /* ---- Shared app frame (MITA, Dublin and Bias Explorer): top bar and footer as on philipplutz.org ---- */
+  :root { --nav-bg: #f8f9fa; --nav-fg: #545555; --nav-active: #22508f; --nav-line: #dde2e8; }
+  [data-theme="dark"] { --nav-bg: #0c1320; --nav-fg: #c3ccd8; --nav-active: #e3aa45; --nav-line: #26344a; }
+  .app-bar { background: var(--nav-bg); border-bottom: 1px solid var(--nav-line); display: flex; align-items: center;
+    justify-content: space-between; gap: 12px; padding: 10px 22px; min-height: 56px; }
+  .app-brand { font-family: var(--serif); font-weight: 600; font-size: 1.3rem; color: var(--text); text-decoration: none; letter-spacing: -0.01em; }
+  .app-brand:hover { color: var(--text); }
+  .app-bar-right { display: flex; align-items: center; gap: 10px; }
+  .home-link { color: var(--nav-fg); font-size: 0.92rem; text-decoration: none; }
+  .home-link:hover, .home-link:focus-visible { color: var(--nav-active); text-decoration: underline; }
+  .app-footer { margin-top: 12px; padding: 22px 16px 26px; border-top: 1px solid var(--nav-line); background: var(--nav-bg);
+    text-align: center; font-size: 0.9rem; color: var(--nav-fg); }
+  .app-footer .footer-logos img { height: 40px; width: auto; margin: 6px 16px; opacity: 0.65; filter: grayscale(100%);
+    vertical-align: middle; transition: opacity 0.2s, filter 0.2s; mix-blend-mode: multiply; }
+  .app-footer .footer-logos img:hover { opacity: 1; filter: none; }
+  [data-theme="dark"] .app-footer .footer-logos img { background: #ffffff; padding: 4px 6px; border-radius: 4px; opacity: 0.85; mix-blend-mode: normal; }
+  .app-footer .footer-links { margin-top: 12px; }
+  .app-footer a { color: var(--nav-fg); text-underline-offset: 2px; }
+  .app-footer a:hover, .app-footer a:focus-visible { color: var(--nav-active); }
+  @media (max-width: 420px) { .app-bar { padding: 10px 14px; } .home-link { display: none; } }
+  @media (max-width: 600px) { .app-footer .footer-logos img { height: 28px; margin: 5px 9px; } }
+  /* ---- end of shared app frame ---- */
+
+  /* Toolbar: language and colour mode (in the top bar) */
+  .toolbar { display: flex; gap: 6px; }
   .lang-toggle, .theme-toggle {
     background: var(--toolbar-bg); border: 1px solid var(--border);
     border-radius: 6px; padding: 4px 10px; font-size: 0.82em; font-family: inherit;
@@ -412,12 +443,18 @@
 </head>
 <body>
 
+<header class="app-bar">
+  <a class="app-brand" href="https://philipplutz.github.io/migration-perception/bias_explorer.html">Bias Explorer</a>
+  <div class="app-bar-right">
+  <a class="home-link" href="https://philipplutz.org/">philipplutz.org</a>
 <div class="toolbar">
   <button class="lang-toggle" onclick="toggleLang()" id="langBtn" aria-label="Switch language / Sprache wechseln">EN</button>
   <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Dunkler Modus" aria-pressed="false"><svg class="sun" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.66-5.66a.5.5 0 0 1 0 .71l-1.41 1.41a.5.5 0 1 1-.71-.7l1.41-1.42a.5.5 0 0 1 .71 0zM4.46 11.54a.5.5 0 0 1 0 .7l-1.41 1.42a.5.5 0 0 1-.71-.71l1.41-1.41a.5.5 0 0 1 .71 0zm9.2 2.12a.5.5 0 0 1-.71 0l-1.41-1.41a.5.5 0 0 1 .7-.71l1.42 1.41a.5.5 0 0 1 0 .71zM4.46 4.46a.5.5 0 0 1-.71 0L2.34 3.05a.5.5 0 1 1 .71-.71l1.41 1.41a.5.5 0 0 1 0 .71z"/></svg><svg class="moon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278z"/></svg></button>
 </div>
+  </div>
+</header>
 
-<div class="container">
+<main class="container">
 
   <!-- HERO -->
   <div class="hero">
@@ -579,9 +616,20 @@
     <div data-de="<div class=&quot;cite-label&quot;>Zitieren</div><p class=&quot;cite-text&quot;>Lutz, P., &amp; Does, S. (2026). Seeing divides: Citizens’ biased perceptions of political cleavages. <em>Political Behavior</em>. <a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>https://doi.org/10.1007/s11109-026-10181-4</a></p>" data-en="<div class=&quot;cite-label&quot;>Cite</div><p class=&quot;cite-text&quot;>Lutz, P., &amp; Does, S. (2026). Seeing divides: Citizens’ biased perceptions of political cleavages. <em>Political Behavior</em>. <a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>https://doi.org/10.1007/s11109-026-10181-4</a></p>"><div class="cite-label">Zitieren</div><p class="cite-text">Lutz, P., &amp; Does, S. (2026). Seeing divides: Citizens’ biased perceptions of political cleavages. <em>Political Behavior</em>. <a href="https://doi.org/10.1007/s11109-026-10181-4" target="_blank" rel="noopener">https://doi.org/10.1007/s11109-026-10181-4</a></p></div>
     <div class="cite-links" data-de="<button class=&quot;btn-share&quot; onclick=&quot;copyCitation(this)&quot;>Zitation kopieren</button><a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Artikel</a><a href=&quot;https://doi.org/10.7910/DVN/WIMUVL&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Replikationsdaten</a><a href=&quot;https://philipplutz.org/&quot;>Mehr Forschung auf philipplutz.org</a>" data-en="<button class=&quot;btn-share&quot; onclick=&quot;copyCitation(this)&quot;>Copy citation</button><a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Article</a><a href=&quot;https://doi.org/10.7910/DVN/WIMUVL&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Replication data</a><a href=&quot;https://philipplutz.org/&quot;>More research at philipplutz.org</a>"><button class="btn-share" onclick="copyCitation(this)">Zitation kopieren</button><a href="https://doi.org/10.1007/s11109-026-10181-4" target="_blank" rel="noopener">Artikel</a><a href="https://doi.org/10.7910/DVN/WIMUVL" target="_blank" rel="noopener">Replikationsdaten</a><a href="https://philipplutz.org/">Mehr Forschung auf philipplutz.org</a></div>
   </div>
-  <p class="credits" data-de="Philipp Lutz und Serena Does · Daten: Befragung von 2.500 Personen in Deutschland (2023) · Finanzierung: nccr – on the move (SNF, 51NF40-182897) · Stand: 18. Dezember 2026" data-en="Philipp Lutz and Serena Does · Data: survey of 2,500 people in Germany (2023) · Funding: nccr – on the move (SNSF grant 51NF40-182897) · Updated 18 December 2026">Philipp Lutz und Serena Does · Daten: Befragung von 2.500 Personen in Deutschland (2023) · Finanzierung: nccr – on the move (SNF, 51NF40-182897) · Stand: 18. Dezember 2026</p>
+  <p class="credits" data-de="Philipp Lutz und Serena Does · Daten: Befragung von 2.500 Personen in Deutschland (2023) · Finanzierung: nccr – on the move (SNF, 51NF40-182897) · Stand: 20. Dezember 2026" data-en="Philipp Lutz and Serena Does · Data: survey of 2,500 people in Germany (2023) · Funding: nccr – on the move (SNSF grant 51NF40-182897) · Updated 20 December 2026">Philipp Lutz und Serena Does · Daten: Befragung von 2.500 Personen in Deutschland (2023) · Finanzierung: nccr – on the move (SNF, 51NF40-182897) · Stand: 20. Dezember 2026</p>
 
-</div>
+</main>
+
+<footer class="app-footer">
+  <div class="footer-logos">
+    <img src="nccr.png" alt="NCCR on the move" title="NCCR on the move">
+    <img src="snf.png" alt="Swiss National Science Foundation" title="Swiss National Science Foundation">
+  </div>
+  <div class="footer-links">
+    <a href="https://doi.org/10.1007/s11109-026-10181-4" target="_blank" rel="noopener" data-de="Artikel" data-en="Article">Artikel</a> ·
+    <a href="https://philipplutz.org/">philipplutz.org</a>
+  </div>
+</footer>
 
 <script>
 // ═══════════════════════════════════════════════════════════════
@@ -1064,7 +1112,6 @@ function showResults() {
           `You estimated the average German attitude at <strong>${userGermans}</strong>. The actual average is <strong>${DATA.overall.mean_personal.toFixed(1)}</strong>. ${Math.abs(totalError) < 0.5 ? 'A remarkably accurate estimate!' : totalError < 0 ? 'You estimated German attitudes as more negative than they actually are.' : 'You estimated German attitudes as more positive than they actually are.'}`
         )}</p>
 
-        <button class="reveal-btn" onclick="revealNext()">${t('Warum verschätzen sich die meisten?', 'Why do most people get it wrong?')} <span class="btn-arrow">↓</span></button>
       </div>
     </div>
 
@@ -1254,15 +1301,17 @@ function showResults() {
 
   `;
 
-  // Reveal first stage
+  // Reveal the score together with the explanation of the three biases
   revealStage = 0;
   revealSection(0);
+  revealSection(1, false);
+  revealStage = 1;
 }
 
 // ═══════════════════════════════════════════════════════════════
 // PROGRESSIVE REVEAL
 // ═══════════════════════════════════════════════════════════════
-function revealSection(stage) {
+function revealSection(stage, scroll = true) {
   const el = document.getElementById('reveal-' + stage);
   if (!el) return;
   el.classList.add('revealed');
@@ -1279,7 +1328,7 @@ function revealSection(stage) {
     drawPositionChart(d.mp_pers);
   }
 
-  setTimeout(() => {
+  if (scroll) setTimeout(() => {
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 80);
   postHeight();
