@@ -277,6 +277,7 @@
     background: var(--green-dark); color: var(--on-green); padding: 1px 5px;
     border-radius: 3px; margin-left: 4px; vertical-align: middle;
   }
+  .err-hit { color: var(--green-dark); font-weight: 700; white-space: nowrap; }
   .err-small { color: var(--text-muted); font-weight: 600; }
   .err-mid { color: var(--text); font-weight: 700; }
   .err-large { color: var(--red); font-weight: 700; }
@@ -339,6 +340,7 @@
   }
   .method-content.open { display: block; animation: fadeIn 0.3s ease; }
 
+  .answer-note { font-size: 0.85em; color: var(--text-muted); margin-top: 8px; line-height: 1.5; }
   .chart-key { font-size: 0.86em; color: var(--text-light); margin: 0 0 -8px; }
   .chart-key .key { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; opacity: 0.75; }
   .chart-key .key-item { white-space: nowrap; margin-right: 14px; }
@@ -457,6 +459,9 @@
     .score-card .sc-label { font-size: 0.66em; letter-spacing: 0.02em; hyphens: auto; }
     .score-card .sc-value { font-size: 1.5em; }
     .score-card .sc-note { line-height: 1.3; }
+    .compare-table th, .compare-table td { padding-left: 4px; padding-right: 4px; }
+    .compare-table th { letter-spacing: 0; font-size: 0.74em; }
+    .compare-table .ingroup-badge { margin-left: 0; }
     .fp-row { grid-template-columns: 96px 1fr 30px; gap: 8px; }
     .share-row .btn-share { width: auto; flex: 1 1 28%; }
   }
@@ -833,7 +838,7 @@ function copyCitation(btn) {
 function downloadTable() {
   if (!resultsData) return;
   const rows = [[t('Gruppe', 'Group'), t('Ihre Schätzung', 'Your estimate'), t('Tatsächlich', 'Actual'), t('Ihr Fehler', 'Your error'), t('Befragte', 'Survey'), t('Eigene Gruppe', 'In-group')]];
-  resultsData.errors.forEach(e => rows.push([e.name[lang], e.estimate.toFixed(1), e.actual.toFixed(1), e.error.toFixed(1), e.perceived_mean.toFixed(1), e.isIngroup ? 1 : 0]));
+  resultsData.errors.forEach(e => rows.push([e.name[lang], e.estimate, e.actual.toFixed(1), e.error.toFixed(1), e.perceived_mean.toFixed(1), e.isIngroup ? 1 : 0]));
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
@@ -1056,15 +1061,17 @@ function showResults() {
     ...g, estimate: userEstimates[g.key], actual: g.actual_mean,
     error: userEstimates[g.key] - g.actual_mean,
     survey_error: g.perceived_mean - g.actual_mean,
+    // answers are whole numbers, so a miss of up to half a point (as displayed, one decimal) counts as correct
+    scored: Math.round(10 * Math.abs(userEstimates[g.key] - g.actual_mean)) <= 5 ? 0 : userEstimates[g.key] - g.actual_mean,
     isIngroup: userGroups[g.cleavage] === g.key
   }));
-  const mae = errors.reduce((s, e) => s + Math.abs(e.error), 0) / errors.length;
-  const meanBias = errors.reduce((s, e) => s + e.error, 0) / errors.length;
+  const mae = errors.reduce((s, e) => s + Math.abs(e.scored), 0) / errors.length;
+  const meanBias = errors.reduce((s, e) => s + e.scored, 0) / errors.length;
 
   const inGroupErrors = errors.filter(e => e.isIngroup);
   const outGroupErrors = errors.filter(e => !e.isIngroup && userGroups[e.cleavage] && userGroups[e.cleavage] !== 'other');
-  const inGroupMae = inGroupErrors.length > 0 ? inGroupErrors.reduce((s,e) => s + Math.abs(e.error), 0) / inGroupErrors.length : null;
-  const outGroupMae = outGroupErrors.length > 0 ? outGroupErrors.reduce((s,e) => s + Math.abs(e.error), 0) / outGroupErrors.length : null;
+  const inGroupMae = inGroupErrors.length > 0 ? inGroupErrors.reduce((s,e) => s + Math.abs(e.scored), 0) / inGroupErrors.length : null;
+  const outGroupMae = outGroupErrors.length > 0 ? outGroupErrors.reduce((s,e) => s + Math.abs(e.scored), 0) / outGroupErrors.length : null;
 
   const cleavagePairs = [
     { a: 'west', b: 'east', label: t('Region', 'Region') },
@@ -1132,6 +1139,10 @@ function showResults() {
         <p style="color:var(--text-light);font-size:0.92em;margin-top:12px">${t(
           `Die Allgemeinheit: Sie schätzten die durchschnittliche Einstellung der Deutschen auf <strong>${userGermans}</strong>. Der tatsächliche Durchschnitt liegt bei <strong>${DATA.overall.mean_personal.toFixed(1)}</strong>. ${Math.abs(totalError) < 0.5 ? 'Eine bemerkenswert genaue Schätzung!' : totalError < 0 ? 'Sie schätzten die Einstellung der Deutschen negativer ein, als sie tatsächlich ist.' : 'Sie schätzten die Einstellung der Deutschen positiver ein, als sie tatsächlich ist.'}`,
           `The general public: you estimated the average German attitude at <strong>${userGermans}</strong>. The actual average is <strong>${DATA.overall.mean_personal.toFixed(1)}</strong>. ${Math.abs(totalError) < 0.5 ? 'A remarkably accurate estimate!' : totalError < 0 ? 'You estimated German attitudes as more negative than they actually are.' : 'You estimated German attitudes as more positive than they actually are.'}`
+        )}</p>
+        <p class="answer-note">${t(
+          'Sie haben in ganzen Zahlen geantwortet, wie in der Befragung. Abweichungen von höchstens einem halben Skalenpunkt zählen deshalb als richtig.',
+          'You answered in whole numbers, as in the survey, so a miss of up to half a point counts as correct.'
         )}</p>
 
       </div>
@@ -1210,8 +1221,8 @@ function showResults() {
         <div class="result-section">
           <h3>${t('Ihre Schätzungen vs. Realität', 'Your estimates vs. reality')}</h3>
           <p class="step-desc">${t(
-            'Grün hinterlegte Zeilen markieren Gruppen, denen Sie selbst angehören. Fehler ab zwei Skalenpunkten sind rot.',
-            'Green-highlighted rows mark groups you belong to. Errors of two scale points or more are red.'
+            'Grün hinterlegte Zeilen markieren Gruppen, denen Sie selbst angehören. ✓ = höchstens einen halben Skalenpunkt daneben. Fehler ab zwei Skalenpunkten sind rot.',
+            'Green-highlighted rows mark groups you belong to. ✓ = at most half a scale point off. Errors of two scale points or more are red.'
           )}</p>
           <div style="overflow-x:auto">
           <table class="compare-table">
@@ -1224,14 +1235,14 @@ function showResults() {
             </tr></thead>
             <tbody>
               ${errors.map(e => {
-                const errClass = Math.abs(e.error) < 1 ? 'err-small' : Math.abs(e.error) < 2 ? 'err-mid' : 'err-large';
-                const errSign = e.error > 0 ? '+' : '';
-                const igBadge = e.isIngroup ? `<span class="ingroup-badge">${t('In-group','In-group')}</span>` : '';
+                const errClass = e.scored === 0 ? 'err-hit' : Math.abs(e.error) < 1 ? 'err-small' : Math.abs(e.error) < 2 ? 'err-mid' : 'err-large';
+                const errSign = e.error > 0 && Math.round(10 * e.error) !== 0 ? '+' : '';
+                const igBadge = e.isIngroup ? ` <span class="ingroup-badge">${t('In-group','In-group')}</span>` : '';
                 return `<tr class="${e.isIngroup ? 'ingroup' : ''}">
                   <td class="group-name">${e.name[lang]}${igBadge}</td>
-                  <td style="text-align:center;font-weight:600;color:var(--red)">${e.estimate.toFixed(1)}</td>
+                  <td style="text-align:center;font-weight:600;color:var(--red)">${e.estimate}</td>
                   <td style="text-align:center;font-weight:600">${e.actual.toFixed(1)}</td>
-                  <td class="${errClass}" style="text-align:center">${errSign}${e.error.toFixed(1)}</td>
+                  <td class="${errClass}" style="text-align:center">${e.scored === 0 ? `<span aria-label="${t('richtig', 'correct')}" role="img">✓</span> ` : ''}${errSign}${e.error.toFixed(1).replace('-0.0', '0.0')}</td>
                   <td style="text-align:center;color:var(--text-muted)">${e.perceived_mean.toFixed(1)}</td>
                 </tr>`;
               }).join('')}
@@ -1261,6 +1272,10 @@ function showResults() {
             'How far apart are the groups really — and how far apart do we believe they are? The perceived gap is almost always larger than the actual one.'
           )}</p>
           <div id="fpCharts"></div>
+          <p class="answer-note">${t(
+            'Ganze Zahlen können Abstände unter einem Punkt nicht genau treffen, wie jene zwischen Ost und West oder Stadt und Land.',
+            'Whole-number answers cannot match gaps smaller than one point, such as those between East and West or between urban and rural residents.'
+          )}</p>
         </div>
       </div>
 
@@ -1773,14 +1788,14 @@ function renderFpCharts(fpData) {
     <div class="fp-block">
       <div class="chart-title">${fp.label}</div>
       ${[
-        [t('Ihre Schätzung', 'Your estimate'), fp.perceivedGap, 'user'],
+        [t('Ihre Schätzung', 'Your estimate'), fp.perceivedGap, 'user', 0],
         [t('Befragte', 'Respondents'), fp.surveyGap, 'survey'],
         [t('Tatsächlich', 'Actual'), fp.actualGap, 'actual']
-      ].map(([lab, val, cls]) => `
+      ].map(([lab, val, cls, digits = 1]) => `
         <div class="fp-row">
           <span class="fp-lab">${lab}</span>
           <span class="fp-track"><span class="fp-bar fp-${cls}" style="width:${(100 * val / maxGap).toFixed(1)}%"></span></span>
-          <span class="fp-val">${val.toFixed(1)}</span>
+          <span class="fp-val">${val.toFixed(digits)}</span>
         </div>`).join('')}
     </div>`).join('');
 }
