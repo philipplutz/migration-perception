@@ -277,9 +277,9 @@
     background: var(--green-dark); color: var(--on-green); padding: 1px 5px;
     border-radius: 3px; margin-left: 4px; vertical-align: middle;
   }
-  .err-neg { color: var(--red); font-weight: 700; }
-  .err-pos { color: var(--green-dark); font-weight: 700; }
-  .err-zero { color: var(--text-muted); font-weight: 600; }
+  .err-small { color: var(--text-muted); font-weight: 600; }
+  .err-mid { color: var(--text); font-weight: 700; }
+  .err-large { color: var(--red); font-weight: 700; }
 
   /* Decomposition visual */
   .decomp-canvas-wrap { margin: 16px 0; }
@@ -310,6 +310,7 @@
     background: var(--card-bg); color: var(--accent); font-family: inherit;
     transition: all 0.2s; margin-top: 12px; text-align: center;
   }
+  .reveal-btn[hidden] { display: none; }
   .reveal-btn:hover { background: var(--accent); color: var(--on-accent); }
   .reveal-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .reveal-btn .btn-arrow { margin-left: 8px; transition: transform 0.2s; display: inline-block; }
@@ -337,6 +338,19 @@
     line-height: 1.7; padding: 12px 0 0;
   }
   .method-content.open { display: block; animation: fadeIn 0.3s ease; }
+
+  .chart-key { font-size: 0.86em; color: var(--text-light); margin: 0 0 -8px; }
+  .chart-key .key { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; opacity: 0.75; }
+  .chart-key .key-item { white-space: nowrap; margin-right: 14px; }
+
+  /* Gaps between groups */
+  .fp-block { margin-bottom: 18px; }
+  .fp-row { display: grid; grid-template-columns: 110px 1fr 34px; align-items: center; gap: 10px; margin: 5px 0; font-size: 0.86em; }
+  .fp-lab { color: var(--text-light); text-align: right; }
+  .fp-track { display: block; height: 16px; }
+  .fp-bar { display: block; height: 100%; min-width: 3px; border-radius: 0 3px 3px 0; }
+  .fp-user { background: var(--c-user); } .fp-survey { background: var(--c-purple); } .fp-actual { background: var(--c-teal-line); }
+  .fp-val { font-weight: 700; font-variant-numeric: tabular-nums; }
 
   /* Chart containers */
   .chart-container { margin-bottom: 20px; }
@@ -438,6 +452,13 @@
     .share-row { flex-direction: column; }
     .btn-share { width: 100%; text-align: center; }
     .dist-pair { flex-direction: column !important; }
+    .score-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-bottom: 8px; }
+    .score-card { min-width: 0; padding: 10px 6px; }
+    .score-card .sc-label { font-size: 0.66em; letter-spacing: 0.02em; hyphens: auto; }
+    .score-card .sc-value { font-size: 1.5em; }
+    .score-card .sc-note { line-height: 1.3; }
+    .fp-row { grid-template-columns: 96px 1fr 30px; gap: 8px; }
+    .share-row .btn-share { width: auto; flex: 1 1 28%; }
   }
 </style>
 </head>
@@ -448,7 +469,7 @@
   <div class="app-bar-right">
   <a class="home-link" href="https://philipplutz.org/">philipplutz.org</a>
 <div class="toolbar">
-  <button class="lang-toggle" onclick="toggleLang()" id="langBtn" aria-label="Switch language / Sprache wechseln">EN</button>
+  <button class="lang-toggle" onclick="toggleLang()" id="langBtn" aria-label="EN: switch to English">EN</button>
   <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Dunkler Modus" aria-pressed="false"><svg class="sun" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.66-5.66a.5.5 0 0 1 0 .71l-1.41 1.41a.5.5 0 1 1-.71-.7l1.41-1.42a.5.5 0 0 1 .71 0zM4.46 11.54a.5.5 0 0 1 0 .7l-1.41 1.42a.5.5 0 0 1-.71-.71l1.41-1.41a.5.5 0 0 1 .71 0zm9.2 2.12a.5.5 0 0 1-.71 0l-1.41-1.41a.5.5 0 0 1 .7-.71l1.42 1.41a.5.5 0 0 1 0 .71zM4.46 4.46a.5.5 0 0 1-.71 0L2.34 3.05a.5.5 0 1 1 .71-.71l1.41 1.41a.5.5 0 0 1 0 .71z"/></svg><svg class="moon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278z"/></svg></button>
 </div>
   </div>
@@ -616,7 +637,7 @@
     <div data-de="<div class=&quot;cite-label&quot;>Zitieren</div><p class=&quot;cite-text&quot;>Lutz, P., &amp; Does, S. (2026). Seeing divides: Citizens’ biased perceptions of political cleavages. <em>Political Behavior</em>. <a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>https://doi.org/10.1007/s11109-026-10181-4</a></p>" data-en="<div class=&quot;cite-label&quot;>Cite</div><p class=&quot;cite-text&quot;>Lutz, P., &amp; Does, S. (2026). Seeing divides: Citizens’ biased perceptions of political cleavages. <em>Political Behavior</em>. <a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>https://doi.org/10.1007/s11109-026-10181-4</a></p>"><div class="cite-label">Zitieren</div><p class="cite-text">Lutz, P., &amp; Does, S. (2026). Seeing divides: Citizens’ biased perceptions of political cleavages. <em>Political Behavior</em>. <a href="https://doi.org/10.1007/s11109-026-10181-4" target="_blank" rel="noopener">https://doi.org/10.1007/s11109-026-10181-4</a></p></div>
     <div class="cite-links" data-de="<button class=&quot;btn-share&quot; onclick=&quot;copyCitation(this)&quot;>Zitation kopieren</button><a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Artikel</a><a href=&quot;https://doi.org/10.7910/DVN/WIMUVL&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Replikationsdaten</a><a href=&quot;https://philipplutz.org/&quot;>Mehr Forschung auf philipplutz.org</a>" data-en="<button class=&quot;btn-share&quot; onclick=&quot;copyCitation(this)&quot;>Copy citation</button><a href=&quot;https://doi.org/10.1007/s11109-026-10181-4&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Article</a><a href=&quot;https://doi.org/10.7910/DVN/WIMUVL&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Replication data</a><a href=&quot;https://philipplutz.org/&quot;>More research at philipplutz.org</a>"><button class="btn-share" onclick="copyCitation(this)">Zitation kopieren</button><a href="https://doi.org/10.1007/s11109-026-10181-4" target="_blank" rel="noopener">Artikel</a><a href="https://doi.org/10.7910/DVN/WIMUVL" target="_blank" rel="noopener">Replikationsdaten</a><a href="https://philipplutz.org/">Mehr Forschung auf philipplutz.org</a></div>
   </div>
-  <p class="credits" data-de="Philipp Lutz und Serena Does · Daten: Befragung von 2.500 Personen in Deutschland (2023) · Finanzierung: nccr – on the move (SNF, 51NF40-182897) · Stand: 20. Dezember 2026" data-en="Philipp Lutz and Serena Does · Data: survey of 2,500 people in Germany (2023) · Funding: nccr – on the move (SNSF grant 51NF40-182897) · Updated 20 December 2026">Philipp Lutz und Serena Does · Daten: Befragung von 2.500 Personen in Deutschland (2023) · Finanzierung: nccr – on the move (SNF, 51NF40-182897) · Stand: 20. Dezember 2026</p>
+  <p class="credits" data-de="Philipp Lutz und Serena Does · Daten: Befragung von 2.500 Personen in Deutschland (2023) · Finanzierung: nccr – on the move (SNF, 51NF40-182897) · Stand: 21. Dezember 2026" data-en="Philipp Lutz and Serena Does · Data: survey of 2,500 people in Germany (2023) · Funding: nccr – on the move (SNSF grant 51NF40-182897) · Updated 21 December 2026">Philipp Lutz und Serena Does · Daten: Befragung von 2.500 Personen in Deutschland (2023) · Finanzierung: nccr – on the move (SNF, 51NF40-182897) · Stand: 21. Dezember 2026</p>
 
 </main>
 
@@ -750,6 +771,7 @@ function setLang(l) {
   lang = l;
   document.documentElement.lang = lang;
   document.getElementById('langBtn').textContent = lang === 'de' ? 'EN' : 'DE';
+  document.getElementById('langBtn').setAttribute('aria-label', lang === 'de' ? 'EN: switch to English' : 'DE: Auf Deutsch umschalten');
   document.querySelectorAll('[data-de]').forEach(el => {
     el.innerHTML = el.getAttribute('data-' + lang);
   });
@@ -1076,14 +1098,14 @@ function showResults() {
           <div class="score-card" style="background:var(--red-bg)">
             <div class="sc-label" style="color:var(--red)">${t('Ihr mittlerer Fehler', 'Your mean error')}</div>
             <div class="sc-value" style="color:var(--red)">${mae.toFixed(1)}</div>
-            <div class="sc-note">${t('Skalenpunkte', 'scale points')}</div>
+            <div class="sc-note">${t('Skalenpunkte, acht Gruppen', 'scale points, eight groups')}</div>
           </div>
           <div class="score-card" style="background:var(--purple-bg)">
             <div class="sc-label" style="color:var(--purple)">${t('Ihre Tendenz', 'Your tendency')}</div>
             <div class="sc-value" style="color:var(--purple)">${meanBias > 0 ? '+' : ''}${meanBias.toFixed(1)}</div>
             <div class="sc-note">${t(
-              Math.abs(meanBias) < 0.3 ? 'kaum systematische Verzerrung' : meanBias < 0 ? 'systematisch zu negativ' : 'systematisch zu positiv',
-              Math.abs(meanBias) < 0.3 ? 'little systematic bias' : meanBias < 0 ? 'systematically too negative' : 'systematically too positive'
+              Math.abs(meanBias) < 0.3 ? 'im Schnitt der acht Gruppen ausgeglichen' : meanBias < 0 ? 'im Schnitt der acht Gruppen zu negativ' : 'im Schnitt der acht Gruppen zu positiv',
+              Math.abs(meanBias) < 0.3 ? 'balanced across the eight groups' : meanBias < 0 ? 'too negative across the eight groups' : 'too positive across the eight groups'
             )}</div>
           </div>
           <div class="score-card" style="background:var(--green-bg)">
@@ -1108,8 +1130,8 @@ function showResults() {
         </div>` : ''}
 
         <p style="color:var(--text-light);font-size:0.92em;margin-top:12px">${t(
-          `Sie schätzten die durchschnittliche Einstellung der Deutschen auf <strong>${userGermans}</strong>. Der tatsächliche Durchschnitt liegt bei <strong>${DATA.overall.mean_personal.toFixed(1)}</strong>. ${Math.abs(totalError) < 0.5 ? 'Eine bemerkenswert genaue Schätzung!' : totalError < 0 ? 'Sie schätzten die Einstellung der Deutschen negativer ein, als sie tatsächlich ist.' : 'Sie schätzten die Einstellung der Deutschen positiver ein, als sie tatsächlich ist.'}`,
-          `You estimated the average German attitude at <strong>${userGermans}</strong>. The actual average is <strong>${DATA.overall.mean_personal.toFixed(1)}</strong>. ${Math.abs(totalError) < 0.5 ? 'A remarkably accurate estimate!' : totalError < 0 ? 'You estimated German attitudes as more negative than they actually are.' : 'You estimated German attitudes as more positive than they actually are.'}`
+          `Die Allgemeinheit: Sie schätzten die durchschnittliche Einstellung der Deutschen auf <strong>${userGermans}</strong>. Der tatsächliche Durchschnitt liegt bei <strong>${DATA.overall.mean_personal.toFixed(1)}</strong>. ${Math.abs(totalError) < 0.5 ? 'Eine bemerkenswert genaue Schätzung!' : totalError < 0 ? 'Sie schätzten die Einstellung der Deutschen negativer ein, als sie tatsächlich ist.' : 'Sie schätzten die Einstellung der Deutschen positiver ein, als sie tatsächlich ist.'}`,
+          `The general public: you estimated the average German attitude at <strong>${userGermans}</strong>. The actual average is <strong>${DATA.overall.mean_personal.toFixed(1)}</strong>. ${Math.abs(totalError) < 0.5 ? 'A remarkably accurate estimate!' : totalError < 0 ? 'You estimated German attitudes as more negative than they actually are.' : 'You estimated German attitudes as more positive than they actually are.'}`
         )}</p>
 
       </div>
@@ -1120,10 +1142,10 @@ function showResults() {
 
       <div class="card">
         <div class="result-section">
-          <h3>${t('Drei systematische Verzerrungen', 'Three systematic biases')}</h3>
+          <h3>${t('Zwei systematische Verzerrungen', 'Two systematic biases')}</h3>
           <p class="step-desc">${t(
-            `In unserer Befragung schätzten die 2.500 Befragten den Durchschnitt auf <strong>${DATA.overall.mean_perceived.toFixed(1)}</strong> — also deutlich zu negativ. Drei systematische Verzerrungen erklären diesen Fehler. Ihre Position ist jeweils als <span style="color:var(--red);font-weight:700">roter Punkt</span> markiert.`,
-            `In our survey, the 2,500 respondents estimated the average at <strong>${DATA.overall.mean_perceived.toFixed(1)}</strong> — clearly too negative. Three systematic biases explain this error. Your position is marked as a <span style="color:var(--red);font-weight:700">red dot</span> in each panel.`
+            `In unserer Befragung schätzten die 2.500 Befragten den Durchschnitt auf <strong>${DATA.overall.mean_perceived.toFixed(1)}</strong> — also deutlich zu negativ. Zwei systematische Verzerrungen (A und B) erklären diesen Fehler, die dritte Abbildung (C) setzt sie zusammen. Ihre Schätzung ist jeweils <span style="color:var(--red);font-weight:700">rot</span> markiert.`,
+            `In our survey, the 2,500 respondents estimated the average at <strong>${DATA.overall.mean_perceived.toFixed(1)}</strong> — clearly too negative. Two systematic biases (A and B) explain this error, and the third figure (C) puts them together. Your estimate is marked in <span style="color:var(--red);font-weight:700">red</span> in each figure.`
           )}</p>
         </div>
       </div>
@@ -1137,8 +1159,8 @@ function showResults() {
           </div>
           <div class="bias-explainer" style="margin-top:4px">
             <p>${t(
-              `Menschen projizieren ihre eigene Meinung auf andere: Wer selbst Migration positiv bewertet, schätzt auch die Allgemeinheit positiver ein — und umgekehrt. Die grüne Linie zeigt diesen Zusammenhang aus unserer Befragung. Bei perfekter Projektion lägen alle Punkte auf der gestrichelten 45°-Linie. Für jemanden mit Ihrer Einstellung (${mp_pers}) sagt das Modell eine Schätzung von ${ego_pred.toFixed(1)} vorher${Math.abs(userGermans - ego_pred) > 1.5 ? ` — Sie selbst lagen mit ${userGermans} aber deutlich ${userGermans > ego_pred ? 'genauer' : 'weiter daneben'}.` : '.'}`,
-              `People project their own views onto others: those who see migration positively perceive the public as more positive too — and vice versa. The green line shows this relationship from our survey. With perfect projection, all dots would lie on the dashed 45° line. For someone with your attitude (${mp_pers}), the model predicts an estimate of ${ego_pred.toFixed(1)}${Math.abs(userGermans - ego_pred) > 1.5 ? ` — but you estimated ${userGermans}, which is ${userGermans > ego_pred ? 'much more accurate' : 'further off'}.` : '.'}`
+              `Menschen projizieren ihre eigene Meinung auf andere: Wer selbst Migration positiv bewertet, schätzt auch die Allgemeinheit positiver ein — und umgekehrt. Die grüne Linie zeigt diesen Zusammenhang aus unserer Befragung. Bei perfekter Projektion lägen alle Punkte auf der gestrichelten 45°-Linie. Für jemanden mit Ihrer Einstellung (${mp_pers}) sagt das Modell eine Schätzung von ${ego_pred.toFixed(1)} vorher${Math.abs(userGermans - ego_pred) > 1.5 ? ` — Sie selbst lagen mit ${userGermans} aber deutlich ${Math.abs(totalError) < Math.abs(ego_pred - DATA.overall.mean_personal) ? 'genauer' : 'weiter daneben'}.` : '.'}`,
+              `People project their own views onto others: those who see migration positively perceive the public as more positive too — and vice versa. The green line shows this relationship from our survey. With perfect projection, all dots would lie on the dashed 45° line. For someone with your attitude (${mp_pers}), the model predicts an estimate of ${ego_pred.toFixed(1)}${Math.abs(userGermans - ego_pred) > 1.5 ? ` — but you estimated ${userGermans}, which is ${Math.abs(totalError) < Math.abs(ego_pred - DATA.overall.mean_personal) ? 'much more accurate' : 'further off'}.` : '.'}`
             )}</p>
           </div>
         </div>
@@ -1148,13 +1170,15 @@ function showResults() {
       <div class="card">
         <div class="result-section">
           <div style="background:var(--purple-bg);border-radius:8px;padding:8px 14px;margin-bottom:12px;font-weight:600;color:var(--purple);font-size:0.92em">${t('B. Negativitäts-Verzerrung','B. Negativity bias')}</div>
+          <p class="chart-key"><span class="key-item"><span class="key" style="background:var(--c-teal-line)"></span>${t('Tatsächliche Einstellungen', 'Actual attitudes')}</span>
+            <span class="key-item"><span class="key" style="background:var(--c-purple)"></span>${t('Wahrgenommene Einstellungen', 'Perceived attitudes')}</span></p>
           <div class="decomp-canvas-wrap">
             <canvas id="canvasCons" width="680" height="300" aria-label="${t('Zwei Verteilungskurven: tatsächliche vs. wahrgenommene Einstellungen. Die lila Fläche zeigt die systematische Unterschätzung.','Two distribution curves: actual vs. perceived attitudes. The purple area shows the systematic underestimation.')}"></canvas>
           </div>
           <div class="bias-explainer" style="margin-top:4px">
             <p>${t(
-              'Unabhängig von der eigenen Einstellung schätzen die meisten Menschen die Allgemeinheit negativer gegenüber Migration ein, als sie tatsächlich ist. In der Forschung wird dies als „Konservatismus-Verzerrung" bezeichnet — nicht im politischen Sinne, sondern als Tendenz, bei einer zu negativen Grundannahme zu bleiben. Die dunkle Kurve zeigt die tatsächlichen Einstellungen, die helle die wahrgenommenen. Der Abstand der Mittelwerte (lila Fläche) beträgt 1,5 Skalenpunkte.',
-              'Regardless of their own attitude, most people perceive the public as more negative toward migration than it actually is. In the literature this is called "conservatism bias" — not in the political sense, but as a tendency to anchor on an overly negative prior. The dark curve shows actual attitudes, the light one the perceived attitudes. The gap between means (purple area) is 1.5 scale points.'
+              'Unabhängig von der eigenen Einstellung schätzen die meisten Menschen die Allgemeinheit negativer gegenüber Migration ein, als sie tatsächlich ist. In der Forschung wird dies als „Konservatismus-Verzerrung" bezeichnet — nicht im politischen Sinne, sondern als Tendenz, bei einer zu negativen Grundannahme zu bleiben. Die grüne Kurve zeigt die tatsächlichen Einstellungen, die lila Kurve die wahrgenommenen. Der Abstand der Mittelwerte (lila Fläche) beträgt 1,5 Skalenpunkte.',
+              'Regardless of their own attitude, most people perceive the public as more negative toward migration than it actually is. In the literature this is called "conservatism bias" — not in the political sense, but as a tendency to anchor on an overly negative prior. The green curve shows actual attitudes, the purple one the perceived attitudes. The gap between means (purple area) is 1.5 scale points.'
             )}</p>
           </div>
         </div>
@@ -1169,8 +1193,8 @@ function showResults() {
           </div>
           <div class="bias-explainer" style="margin-top:4px">
             <p>${t(
-              `Dieses Bild zeigt, wie sich der Wahrnehmungsfehler zusammensetzt. Die schwarze gestrichelte Linie ist der tatsächliche Durchschnitt (${DATA.overall.mean_personal.toFixed(1)}). Die lila Fläche zeigt die Negativitäts-Verzerrung, die grüne Fläche die Egozentrismus-Verzerrung. Zusammen erklären sie, warum der typische Befragte den Durchschnitt auf ${DATA.overall.mean_perceived.toFixed(1)} schätzt. ${Math.abs(totalError) < 0.5 ? 'Ihr roter Punkt liegt nahe am tatsächlichen Durchschnitt — Sie haben diese Verzerrungen offenbar überwunden.' : Math.abs(totalError) < Math.abs(DATA.overall.mean_perceived - DATA.overall.mean_personal) ? 'Ihr roter Punkt zeigt, dass Ihr Fehler kleiner ausfällt als der des typischen Befragten.' : 'Ihr roter Punkt zeigt, dass Ihr Fehler in die gleiche Richtung geht wie der des typischen Befragten.'}`,
-              `This figure shows how the perception error breaks down. The black dashed line is the actual average (${DATA.overall.mean_personal.toFixed(1)}). The purple area shows the negativity bias, the green area the egocentric bias. Together they explain why the typical respondent estimates the average at ${DATA.overall.mean_perceived.toFixed(1)}. ${Math.abs(totalError) < 0.5 ? 'Your red dot sits close to the actual mean — you seem to have overcome these biases.' : Math.abs(totalError) < Math.abs(DATA.overall.mean_perceived - DATA.overall.mean_personal) ? "Your red dot shows your error is smaller than the typical respondent's." : "Your red dot shows your error goes in the same direction as the typical respondent's."}`
+              `Dieses Bild zeigt, wie sich der Wahrnehmungsfehler zusammensetzt. Die schwarze gestrichelte Linie ist der tatsächliche Durchschnitt (${DATA.overall.mean_personal.toFixed(1)}). Die lila Fläche zeigt die Negativitäts-Verzerrung, die grüne Fläche die Egozentrismus-Verzerrung. Zusammen erklären sie, warum der typische Befragte den Durchschnitt auf ${DATA.overall.mean_perceived.toFixed(1)} schätzt. ${Math.abs(totalError) < 0.5 ? 'Ihr roter Punkt liegt nahe am tatsächlichen Durchschnitt — Sie haben diese Verzerrungen offenbar überwunden.' : Math.abs(totalError) < Math.abs(DATA.overall.mean_perceived - DATA.overall.mean_personal) ? 'Ihr roter Punkt zeigt, dass Ihr Fehler kleiner ausfällt als der des typischen Befragten.' : totalError < 0 ? 'Ihr roter Punkt zeigt, dass Ihr Fehler in die gleiche Richtung geht wie der des typischen Befragten.' : 'Ihr roter Punkt zeigt, dass Sie die Allgemeinheit positiver einschätzen, als sie ist, anders als der typische Befragte.'}`,
+              `This figure shows how the perception error breaks down. The black dashed line is the actual average (${DATA.overall.mean_personal.toFixed(1)}). The purple area shows the negativity bias, the green area the egocentric bias. Together they explain why the typical respondent estimates the average at ${DATA.overall.mean_perceived.toFixed(1)}. ${Math.abs(totalError) < 0.5 ? 'Your red dot sits close to the actual mean — you seem to have overcome these biases.' : Math.abs(totalError) < Math.abs(DATA.overall.mean_perceived - DATA.overall.mean_personal) ? "Your red dot shows your error is smaller than the typical respondent's." : totalError < 0 ? "Your red dot shows your error goes in the same direction as the typical respondent's." : 'Your red dot shows that you see the public as more positive than it is, unlike the typical respondent.'}`
             )}</p>
           </div>
         </div>
@@ -1186,8 +1210,8 @@ function showResults() {
         <div class="result-section">
           <h3>${t('Ihre Schätzungen vs. Realität', 'Your estimates vs. reality')}</h3>
           <p class="step-desc">${t(
-            'Grün hinterlegte Zeilen markieren Gruppen, denen Sie selbst angehören.',
-            'Green-highlighted rows mark groups you belong to.'
+            'Grün hinterlegte Zeilen markieren Gruppen, denen Sie selbst angehören. Fehler ab zwei Skalenpunkten sind rot.',
+            'Green-highlighted rows mark groups you belong to. Errors of two scale points or more are red.'
           )}</p>
           <div style="overflow-x:auto">
           <table class="compare-table">
@@ -1200,7 +1224,7 @@ function showResults() {
             </tr></thead>
             <tbody>
               ${errors.map(e => {
-                const errClass = e.error < -0.3 ? 'err-neg' : (e.error > 0.3 ? 'err-pos' : 'err-zero');
+                const errClass = Math.abs(e.error) < 1 ? 'err-small' : Math.abs(e.error) < 2 ? 'err-mid' : 'err-large';
                 const errSign = e.error > 0 ? '+' : '';
                 const igBadge = e.isIngroup ? `<span class="ingroup-badge">${t('In-group','In-group')}</span>` : '';
                 return `<tr class="${e.isIngroup ? 'ingroup' : ''}">
@@ -1220,10 +1244,10 @@ function showResults() {
 
       <div class="card">
         <div class="result-section">
-          <h3>${t('Verteilungen im Detail', 'Distributions in detail')}</h3>
+          <h3>${t('Wie die Befragten die Gruppen einschätzten', 'How respondents saw the groups')}</h3>
           <p class="step-desc">${t(
-            'Rote Linie = Ihre Schätzung. Gestrichelte Linie = tatsächlicher Gruppendurchschnitt.',
-            'Red line = your estimate. Dashed line = actual group mean.'
+            'Balken = wie die 2.500 Befragten die Einstellung der Gruppe geschätzt haben. Gestrichelte Linie = tatsächlicher Gruppendurchschnitt. Rote Linie = Ihre Schätzung.',
+            'Bars = how the 2,500 respondents estimated the attitude of the group. Dashed line = actual group mean. Red line = your estimate.'
           )}</p>
           <div id="distCharts"></div>
         </div>
@@ -1269,14 +1293,12 @@ function showResults() {
 
         <div class="share-row" style="margin-top:20px">
           <button class="btn-share" onclick="copyShareLink(this)" id="shareBtn">
-            ${t('🔗 Link kopieren und teilen', '🔗 Copy link to share')}
+            ${t('Link kopieren', 'Copy link')}
           </button>
-          <button class="btn-share" onclick="shareTwitter()">
-            ${t('𝕏 Auf X teilen', '𝕏 Share on X')}
-          </button>
-          <button class="btn-share" onclick="shareWhatsApp()">
-            ${t('💬 WhatsApp', '💬 WhatsApp')}
-          </button>
+<button class="btn-share" onclick="shareOn('bluesky')">Bluesky</button>
+          <button class="btn-share" onclick="shareOn('linkedin')">LinkedIn</button>
+          <button class="btn-share" onclick="shareOn('whatsapp')">WhatsApp</button>
+          <button class="btn-share" onclick="shareOn('x')">X</button>
         </div>
       </div>
 
@@ -1301,7 +1323,7 @@ function showResults() {
 
   `;
 
-  // Reveal the score together with the explanation of the three biases
+  // Reveal the score together with the explanation of the biases
   revealStage = 0;
   revealSection(0);
   revealSection(1, false);
@@ -1335,6 +1357,8 @@ function revealSection(stage, scroll = true) {
 }
 
 function revealNext() {
+  const used = document.querySelector('#reveal-' + revealStage + ' > .reveal-btn');
+  if (used) used.hidden = true;
   revealStage++;
   if (revealStage > 3) return;
   revealSection(revealStage);
@@ -1504,9 +1528,9 @@ function drawFig2B(userGermans) {
   ctx.setLineDash([]);
 
   // Mean labels
-  ctx.fillStyle = C.tealText; ctx.font = `bold ${cfs(10)}px ${FONT}`; ctx.textAlign = 'center';
-  ctx.fillText(actual.toFixed(1), sx(actual), pad.top + 14);
-  ctx.fillStyle = C.purple; ctx.fillText(meanPerc.toFixed(1), sx(meanPerc), pad.top + 14);
+  ctx.fillStyle = C.tealText; ctx.font = `bold ${cfs(10)}px ${FONT}`; ctx.textAlign = 'left';
+  ctx.fillText(actual.toFixed(1), sx(actual) + 6, pad.top + 14);
+  ctx.fillStyle = C.purple; ctx.textAlign = 'right'; ctx.fillText(meanPerc.toFixed(1), sx(meanPerc) - 6, pad.top + 14);
 
   // Gap band
   ctx.fillStyle = rgba(C.purple, 0.15);
@@ -1516,14 +1540,6 @@ function drawFig2B(userGermans) {
   const bias = actual - meanPerc;
   ctx.fillStyle = C.purple; ctx.font = `bold ${cfs(12)}px ${FONT}`; ctx.textAlign = 'center';
   ctx.fillText('Δ = ' + bias.toFixed(1), (sx(actual) + sx(meanPerc)) / 2, pad.top + ch / 2);
-
-  // Legend (with distinct colors)
-  const lgX = W - 210, lgY = pad.top + 8;
-  ctx.fillStyle = rgba(C.tealLine, 0.4); ctx.fillRect(lgX, lgY, 12, 12);
-  ctx.fillStyle = C.tealText; ctx.font = `${cfs(10)}px ${FONT}`; ctx.textAlign = 'left';
-  ctx.fillText(t('Tatsächliche Einstellungen', 'Actual attitudes'), lgX + 16, lgY + 10);
-  ctx.fillStyle = rgba(C.purple, 0.35); ctx.fillRect(lgX, lgY + 18, 12, 12);
-  ctx.fillStyle = C.purple; ctx.fillText(t('Wahrgenommene Einstellungen', 'Perceived attitudes'), lgX + 16, lgY + 28);
 
   // User's line
   ctx.strokeStyle = C.user; ctx.lineWidth = 2.5; ctx.setLineDash([]);
@@ -1613,7 +1629,8 @@ function drawFig2C(mp_pers, userGermans, ego_pred) {
 
   // Labels for areas
   ctx.fillStyle = C.purple; ctx.font = `bold ${cfs(13)}px ${FONT}`; ctx.textAlign = 'center';
-  ctx.fillText(t('Negativitäts-Verzerrung', 'Negativity bias'), sx(3), sy((actual + meanPerc)/2) + 5);
+  const negX = (Math.abs(mp_pers - 3) < 2.6 && userGermans >= 3 && userGermans <= 6) ? 7.8 : 3;
+  ctx.fillText(t('Negativitäts-Verzerrung', 'Negativity bias'), sx(negX), sy((actual + meanPerc)/2) + 5);
   ctx.fillStyle = C.tealText; ctx.font = `bold ${cfs(13)}px ${FONT}`;
   ctx.fillText(t('Egozentrismus-Verzerrung', 'Egocentric bias'), sx(7.5), sy(1.8));
 
@@ -1698,9 +1715,9 @@ function drawHistogram(canvas, hist, userEst, actualMean, surveyMean) {
     const bx = pad.left + (i / 11) * cw + 1;
     const h = (hist[i] / maxVal) * ch;
     const y = pad.top + ch - h;
-    ctx.fillStyle = rgba(C.teal, 0.45);
+    ctx.fillStyle = rgba(C.purple, 0.30);
     ctx.fillRect(bx, y, barW, h);
-    ctx.strokeStyle = rgba(C.tealLine, 0.5); ctx.lineWidth = 1;
+    ctx.strokeStyle = rgba(C.purple, 0.45); ctx.lineWidth = 1;
     ctx.strokeRect(bx, y, barW, h);
     ctx.fillStyle = C.axis; ctx.font = `${fs(10)}px ${FONT}`; ctx.textAlign = 'center';
     ctx.fillText(i.toString(), bx + barW / 2, pad.top + ch + 20);
@@ -1713,15 +1730,27 @@ function drawHistogram(canvas, hist, userEst, actualMean, surveyMean) {
   ctx.beginPath(); ctx.moveTo(barCenter(actualMean), pad.top); ctx.lineTo(barCenter(actualMean), pad.top + ch); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = C.ink; ctx.font = `bold ${fs(10)}px ${FONT}`; ctx.textAlign = 'center';
-  ctx.fillText(t('Ø','Avg') + ' ' + actualMean.toFixed(1), barCenter(actualMean), pad.top - 8);
+  const actTxt = t('Ø','Avg') + ' ' + actualMean.toFixed(1), estTxt = t('Sie','You') + ' ' + userEst;
+  const actW = ctx.measureText(actTxt).width, estW = ctx.measureText(estTxt).width;
+  // the two labels keep their distance, and both stay inside the chart
+  let actX = barCenter(actualMean), estX = barCenter(userEst);
+  const need = (actW + estW) / 2 + 14;
+  if (Math.abs(estX - actX) < need) {
+    const mid = (estX + actX) / 2, sgn = userEst >= actualMean ? 1 : -1;
+    actX = mid - sgn * need / 2; estX = mid + sgn * need / 2;
+  }
+  const lo = w => pad.left + w / 2 - 20, hi = w => W - w / 2 - 4;
+  if (estX > hi(estW)) { actX -= Math.max(0, need - (hi(estW) - actX)); estX = hi(estW); }
+  if (actX > hi(actW)) { estX -= Math.max(0, need - (hi(actW) - estX)); actX = hi(actW); }
+  if (estX < lo(estW)) { actX = Math.max(actX, lo(estW) + need); estX = lo(estW); }
+  if (actX < lo(actW)) { estX = Math.max(estX, lo(actW) + need); actX = lo(actW); }
+  ctx.fillText(actTxt, actX, pad.top - 8);
 
   // User estimate (red solid)
   ctx.strokeStyle = C.user; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(barCenter(userEst), pad.top); ctx.lineTo(barCenter(userEst), pad.top + ch); ctx.stroke();
-  const estLblX = Math.abs(barCenter(userEst) - barCenter(actualMean)) < 55
-    ? (userEst > actualMean ? barCenter(userEst) + 45 : barCenter(userEst) - 45) : barCenter(userEst);
   ctx.fillStyle = C.userText; ctx.font = `bold ${fs(10)}px ${FONT}`; ctx.textAlign = 'center';
-  ctx.fillText(t('Sie','You') + ' ' + userEst, estLblX, pad.top - 8);
+  ctx.fillText(estTxt, estX, pad.top - 8);
 
   // Error shading
   if (Math.abs(userEst - actualMean) > 0.3) {
@@ -1733,82 +1762,27 @@ function drawHistogram(canvas, hist, userEst, actualMean, surveyMean) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// CANVAS: False Polarization bars (animated)
+// False polarisation: three bars per cleavage, with their values
 // ═══════════════════════════════════════════════════════════════
 function renderFpCharts(fpData) {
   const container = document.getElementById('fpCharts');
   if (!container) return;
-  container.innerHTML = '';
-  for (const fp of fpData) {
-    const wrap = document.createElement('div');
-    wrap.style.marginBottom = '18px';
-    wrap.innerHTML = `<div class="chart-title">${fp.label}</div>`;
-    const canvas = document.createElement('canvas');
-    canvas.width = 680; canvas.height = 100;
-    canvas.style.width = '100%'; canvas.style.height = 'auto';
-    canvas.setAttribute('aria-label', `${fp.label}: ${t('Ihr wahrgenommener Abstand','Your perceived gap')} ${fp.perceivedGap.toFixed(1)}, ${t('tatsächlich','actual')} ${fp.actualGap.toFixed(1)}`);
-    wrap.appendChild(canvas);
-    container.appendChild(wrap);
-    animateFpBar(canvas, fp);
-  }
-}
-
-function animateFpBar(canvas, fp) {
-  const ctx = canvas.getContext('2d');
-  const W = 680, H = 100;
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = W * dpr; canvas.height = H * dpr;
-  canvas.style.width = '100%'; canvas.style.height = 'auto';
-  ctx.scale(dpr, dpr);
-
-  const maxGap = Math.max(fp.perceivedGap, fp.surveyGap, fp.actualGap, 5) * 1.15;
-  const barLeft = isMobile() ? 235 : 180;
-  const barRight = W - 20;
-  const barW = barRight - barLeft;
-  const scale = v => barLeft + (v / maxGap) * barW;
-  const barH = 20;
-  const gap = 6;
-
-  const rows = [
-    { label: t('Ihre Schätzung', 'Your estimate'), val: fp.perceivedGap, color: C.user },
-    { label: t('Befragte im Schnitt', 'Survey average'), val: fp.surveyGap, color: C.purple },
-    { label: t('Tatsächlicher Abstand', 'Actual gap'), val: fp.actualGap, color: C.ink, solid: true }
-  ];
-
-  let progress = 0;
-  const duration = 600; // ms
-  const start = performance.now();
-
-  function frame(now) {
-    progress = Math.min(1, (now - start) / duration);
-    const ease = 1 - Math.pow(1 - progress, 3); // ease-out cubic
-
-    ctx.clearRect(0, 0, W, H);
-
-    rows.forEach((r, i) => {
-      const y = 8 + i * (barH + gap);
-      const targetW = scale(r.val) - barLeft;
-      const w = targetW * ease;
-
-      ctx.fillStyle = r.solid ? rgba(r.color, 0.72) : r.color + '33';
-      ctx.beginPath();
-      ctx.roundRect(barLeft, y, Math.max(w, 3), barH, 3);
-      ctx.fill();
-
-      ctx.fillStyle = r.color; ctx.font = `bold ${cfs(12)}px ${FONT}`; ctx.textAlign = 'left';
-      if (progress > 0.5) {
-        ctx.globalAlpha = (progress - 0.5) * 2;
-        ctx.fillText(r.val.toFixed(1), barLeft + Math.max(w, 3) + 8, y + 14);
-        ctx.globalAlpha = 1;
-      }
-
-      ctx.fillStyle = C.ink2; ctx.font = `${cfs(11)}px ${FONT}`; ctx.textAlign = 'right';
-      ctx.fillText(r.label, barLeft - 10, y + 14);
-    });
-
-    if (progress < 1) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+  // one scale for all four cleavages, so the gaps can be compared
+  const maxGap = Math.max(...fpData.flatMap(f => [f.perceivedGap, f.surveyGap, f.actualGap]), 5);
+  container.innerHTML = fpData.map(fp => `
+    <div class="fp-block">
+      <div class="chart-title">${fp.label}</div>
+      ${[
+        [t('Ihre Schätzung', 'Your estimate'), fp.perceivedGap, 'user'],
+        [t('Befragte', 'Respondents'), fp.surveyGap, 'survey'],
+        [t('Tatsächlich', 'Actual'), fp.actualGap, 'actual']
+      ].map(([lab, val, cls]) => `
+        <div class="fp-row">
+          <span class="fp-lab">${lab}</span>
+          <span class="fp-track"><span class="fp-bar fp-${cls}" style="width:${(100 * val / maxGap).toFixed(1)}%"></span></span>
+          <span class="fp-val">${val.toFixed(1)}</span>
+        </div>`).join('')}
+    </div>`).join('');
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1906,7 +1880,7 @@ function copyShareLink(btn) {
     btn.textContent = t('✓ Kopiert!', '✓ Copied!');
     setTimeout(() => {
       btn.classList.remove('copied');
-      btn.textContent = t('🔗 Link kopieren und teilen', '🔗 Copy link to share');
+      btn.textContent = t('Link kopieren', 'Copy link');
     }, 2500);
   }).catch(() => {
     // Fallback: select text
@@ -1914,15 +1888,15 @@ function copyShareLink(btn) {
   });
 }
 
-function shareTwitter() {
-  const text = encodeURIComponent(getShareText());
-  const url = encodeURIComponent(buildShareUrl());
-  window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
-}
-
-function shareWhatsApp() {
-  const text = encodeURIComponent(getShareText() + '\n\n' + buildShareUrl());
-  window.open(`https://wa.me/?text=${text}`, '_blank');
+function shareOn(where) {
+  const url = buildShareUrl(), text = getShareText(), e = encodeURIComponent;
+  const target = {
+    bluesky:  `https://bsky.app/intent/compose?text=${e(text + '\n\n' + url)}`,
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${e(url)}`,
+    whatsapp: `https://wa.me/?text=${e(text + '\n\n' + url)}`,
+    x:        `https://twitter.com/intent/tweet?text=${e(text)}&url=${e(url)}`
+  }[where];
+  window.open(target, '_blank', 'noopener');
 }
 
 // Load from share URL
