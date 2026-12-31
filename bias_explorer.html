@@ -6,7 +6,7 @@
 <meta name="description" content="Testen Sie, wie gut Sie die Einstellungen der Deutschen zur Einwanderung einschätzen. Interaktive Begleit-App zu Lutz &amp; Does (2026), Seeing divides, Political Behavior.">
 <meta name="author" content="Philipp Lutz, Serena Does">
 <meta name="color-scheme" content="light dark">
-<meta property="og:title" content="Wissen Sie, was die Deutschen über Einwanderung denken?">
+<meta property="og:title" content="Wie gut kennen Sie die öffentliche Meinung zur Einwanderung?">
 <meta property="og:description" content="Testen Sie, wie gut Sie die Einstellungen der Deutschen einschätzen — und entdecken Sie die systematischen Verzerrungen, die unsere Wahrnehmung prägen.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://philipplutz.github.io/migration-perception/bias_explorer.html">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- Visitor statistics: GoatCounter, without cookies (same dashboard as philipplutz.org) -->
 <script data-goatcounter="https://philipplutz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<title>Wissen Sie, was die Deutschen über Einwanderung denken?</title>
+<title>Wie gut kennen Sie die öffentliche Meinung zur Einwanderung?</title>
 <script>
   // Colour mode before the first paint: the reader's saved choice, otherwise the system setting
   (function () { var m = null; try { m = localStorage.getItem('pl-theme'); } catch (e) {}
@@ -367,6 +367,9 @@
   }
   .footer a { color: var(--accent); }
 
+  .next-test { display: block; margin: 16px 0 24px; padding: 14px 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-bg); color: var(--accent); font-weight: 600; text-decoration: none; }
+  .next-test span { display: block; font-size: .78em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px; }
+  .next-test:hover { border-color: var(--accent); }
   .btn-restart { background: var(--accent); color: var(--on-accent); margin-top: 16px; }
   .btn-restart:hover { background: var(--accent-hover); }
 
@@ -473,7 +476,7 @@
 <body>
 
 <header class="app-bar">
-  <a class="app-brand" href="https://philipplutz.github.io/migration-perception/bias_explorer.html" data-de="Wissen Sie, was die Deutschen über Einwanderung denken?" data-en="Do you know what Germans think about immigration?">Wissen Sie, was die Deutschen über Einwanderung denken?</a>
+  <a class="app-brand" href="https://philipplutz.github.io/migration-perception/bias_explorer.html" data-de="Wie gut kennen Sie die öffentliche Meinung zur Einwanderung?" data-en="How well do you know public opinion on immigration?">Wie gut kennen Sie die öffentliche Meinung zur Einwanderung?</a>
   <div class="app-bar-right">
   <a class="home-link" href="https://philipplutz.org/">philipplutz.org</a>
 <div class="toolbar">
@@ -487,8 +490,8 @@
 
   <!-- HERO -->
   <div class="hero">
-    <h1 data-de="Wissen Sie, was die Deutschen über Einwanderung denken?" data-en="Do you know what Germans think about immigration?">Wissen Sie, was die Deutschen über Einwanderung denken?</h1>
-    <div class="lead-number" data-de="und wo verschätzen wir uns dabei?" data-en="and where do we get each other wrong?">und wo verschätzen wir uns dabei?</div>
+    <h1 data-de="Wie gut kennen Sie die öffentliche Meinung zur Einwanderung?" data-en="How well do you know public opinion on immigration?">Wie gut kennen Sie die öffentliche Meinung zur Einwanderung?</h1>
+    <div class="lead-number" data-de="und die politischen Trennlinien in Deutschland?" data-en="and the political divides in Germany?">und die politischen Trennlinien in Deutschland?</div>
     <p data-de="Das Thema Einwanderung bewegt viele Menschen und erzeugt ganz unterschiedliche Einstellungen in der deutschen Bevölkerung. Aber wissen wir eigentlich, was die anderen denken? Wie schätzen Ost- und Westdeutsche, Stadt- und Landbewohner, Menschen mit und ohne Migrationshintergrund die Meinungen der jeweils anderen ein — und wo liegen sie dabei falsch? Testen Sie selbst." data-en="Immigration is a topic that moves many people and produces very different attitudes across German society. But do we actually know what others think? How do East and West Germans, urban and rural residents, people with and without a migration background estimate each other's opinions — and where do they get it wrong? Test yourself.">Das Thema Einwanderung bewegt viele Menschen und erzeugt ganz unterschiedliche Einstellungen in der deutschen Bevölkerung. Aber wissen wir eigentlich, was die anderen denken? Wie schätzen Ost- und Westdeutsche, Stadt- und Landbewohner, Menschen mit und ohne Migrationshintergrund die Meinungen der jeweils anderen ein — und wo liegen sie dabei falsch? Testen Sie selbst.</p>
     <div class="subtitle" data-de="Basierend auf einer repräsentativen Befragung von 2.500 Personen · Lutz &amp; Does (2026), <em>Political Behavior</em>" data-en="Based on a representative survey of 2,500 people · Lutz &amp; Does (2026), <em>Political Behavior</em>">Basierend auf einer repräsentativen Befragung von 2.500 Personen · Lutz &amp; Does (2026), <em>Political Behavior</em></div>
   </div>
@@ -638,6 +641,7 @@
   <!-- STEP 5: Results (progressive reveal) -->
   <div class="step" id="step5">
     <div id="resultsContainer"></div>
+    <a class="next-test" id="nextTest" href="https://philipplutz.org/immigration-facts/?lang=de" data-de="<span>Nächster Selbsttest</span>Was wissen Sie über Einwanderung?" data-en="<span>Next self-test</span>What do you know about immigration?"><span>Nächster Selbsttest</span>Was wissen Sie über Einwanderung?</a>
   </div>
 
   <!-- CITE BOX AND CREDITS -->
@@ -778,6 +782,7 @@ function toggleLang() { setLang(lang === 'de' ? 'en' : 'de'); }
 function setLang(l) {
   lang = l;
   document.documentElement.lang = lang;
+  document.getElementById('nextTest').search = '?lang=' + lang;
   document.title = document.querySelector('#hero h1, .hero h1').dataset[lang];
   document.getElementById('langBtn').textContent = lang === 'de' ? 'EN' : 'DE';
   document.getElementById('langBtn').setAttribute('aria-label', lang === 'de' ? 'EN: switch to English' : 'DE: Auf Deutsch umschalten');
