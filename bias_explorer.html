@@ -295,15 +295,19 @@
   .bias-explainer strong { color: var(--text); }
   .bias-explainer p + p { margin-top: 12px; }
 
+  /* taller touch area for the thin slider line; an up or down swipe on it scrolls the page */
+  input[type=range] { touch-action: pan-y; height: 32px; margin: -13px 0; background-size: 100% 6px !important; background-position: center !important; background-repeat: no-repeat !important; background-color: transparent !important; }
+  input[type=range].inactive { background-image: linear-gradient(var(--range-off), var(--range-off)); }
+  input[type=range]:focus-visible { outline-offset: -9px; }
   /* Progressive reveal */
-  .reveal-section { display: none; }
+  .reveal-section { display: none; scroll-margin-top: 16px; }
   .reveal-section.revealed {
     display: block;
     animation: revealSlide 0.5s ease;
   }
   @keyframes revealSlide {
-    from { opacity: 0; transform: translateY(28px); }
-    to { opacity: 1; transform: none; }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   .reveal-btn {
     display: block; width: 100%; padding: 16px 28px; border-radius: var(--radius);
@@ -857,6 +861,17 @@ function downloadTable() {
 // ═══════════════════════════════════════════════════════════════
 // CLICK-TO-ACTIVATE SLIDERS
 // ═══════════════════════════════════════════════════════════════
+// Touch: a sideways drag or a tap moves the slider, an up or down swipe only scrolls the page
+function touchSlide(el, thumb) {
+  var x0, y0, v0, mode = null, own = false;      // mode: null = no touch, '' = undecided, 'drag', 'scroll'
+  function put(x) { var r = el.getBoundingClientRect(), f = (x - r.left - thumb / 2) / (r.width - thumb); own = true; el.value = Math.round(+el.min + Math.max(0, Math.min(1, f)) * (el.max - el.min)); el.dispatchEvent(new Event('input', { bubbles: true })); own = false; }
+  function end() { if (mode !== 'drag') el.value = v0; mode = null; }
+  el.addEventListener('input', function (e) { if (mode !== null && !own) e.stopImmediatePropagation(); });      // the browser's own guess during a touch
+  el.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; v0 = el.value; mode = ''; }, { passive: true });
+  el.addEventListener('touchmove', function (e) { var dx = Math.abs(e.touches[0].clientX - x0), dy = Math.abs(e.touches[0].clientY - y0); if (!mode && Math.max(dx, dy) > 7) mode = dx > dy ? 'drag' : 'scroll'; if (mode === 'drag') put(e.touches[0].clientX); }, { passive: true });
+  el.addEventListener('touchend', function (e) { if (mode === '') { put(e.changedTouches[0].clientX); mode = 'drag'; } end(); });
+  el.addEventListener('touchcancel', end);
+}
 function mouseToSliderVal(slider, clientX) {
   const rect = slider.getBoundingClientRect();
   const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
@@ -873,18 +888,14 @@ function setupGhostSlider(slider, key, valElId, hintElId) {
     if (activated[key]) return;
     slider.classList.remove('hovering');
   });
-  slider.addEventListener('touchstart', (e) => {
-    if (activated[key]) return;
-    if (e.touches.length > 0) slider.value = mouseToSliderVal(slider, e.touches[0].clientX);
-    activateSlider(key, slider, valElId, hintElId);
-  }, { passive: true });
+  touchSlide(slider, 22);
   slider.addEventListener('mousedown', (e) => {
     if (activated[key]) return;
     slider.value = mouseToSliderVal(slider, e.clientX);
     activateSlider(key, slider, valElId, hintElId);
   });
   slider.addEventListener('input', () => {
-    if (!activated[key]) return;
+    if (!activated[key]) activateSlider(key, slider, valElId, hintElId);
     const valEl = document.getElementById(valElId);
     if (valEl) valEl.textContent = slider.value;
   });
@@ -933,18 +944,14 @@ function setupEstimateGhostSlider(slider, key) {
     if (activated['est_' + key]) return;
     slider.classList.remove('hovering');
   });
-  slider.addEventListener('touchstart', (e) => {
-    if (activated['est_' + key]) return;
-    if (e.touches.length > 0) slider.value = mouseToSliderVal(slider, e.touches[0].clientX);
-    activateEstimateSlider(key, slider);
-  }, { passive: true });
+  touchSlide(slider, 22);
   slider.addEventListener('mousedown', (e) => {
     if (activated['est_' + key]) return;
     slider.value = mouseToSliderVal(slider, e.clientX);
     activateEstimateSlider(key, slider);
   });
   slider.addEventListener('input', () => {
-    if (!activated['est_' + key]) return;
+    if (!activated['est_' + key]) activateEstimateSlider(key, slider);
     userEstimates[key] = parseInt(slider.value);
     const valEl = document.getElementById('est_val_' + key);
     if (valEl) valEl.textContent = slider.value;
@@ -960,7 +967,8 @@ function goStep(n) {
   currentStep = n;
   updateProgress();
   if (n === 4) buildEstimateSliders();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.querySelector('.hero').hidden = n > 1;      // the introduction only on the first step, so each question starts at the top
+  window.scrollTo(0, 0);
 }
 
 function tryNext(from, to) {
@@ -1349,7 +1357,7 @@ function showResults() {
 
   // Reveal the score together with the explanation of the biases
   revealStage = 0;
-  revealSection(0);
+  revealSection(0, false);
   revealSection(1, false);
   revealStage = 1;
 }
