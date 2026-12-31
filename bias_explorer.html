@@ -6,7 +6,7 @@
 <meta name="description" content="Testen Sie, wie gut Sie die Einstellungen der Deutschen zur Einwanderung einschätzen. Interaktive Begleit-App zu Lutz &amp; Does (2026), Seeing divides, Political Behavior.">
 <meta name="author" content="Philipp Lutz, Serena Does">
 <meta name="color-scheme" content="light dark">
-<meta property="og:title" content="Was denken die Deutschen über Einwanderung?">
+<meta property="og:title" content="Wissen Sie, was die Deutschen über Einwanderung denken?">
 <meta property="og:description" content="Testen Sie, wie gut Sie die Einstellungen der Deutschen einschätzen — und entdecken Sie die systematischen Verzerrungen, die unsere Wahrnehmung prägen.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://philipplutz.github.io/migration-perception/bias_explorer.html">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- Visitor statistics: GoatCounter, without cookies (same dashboard as philipplutz.org) -->
 <script data-goatcounter="https://philipplutz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<title>Was denken die Deutschen über Einwanderung?</title>
+<title>Wissen Sie, was die Deutschen über Einwanderung denken?</title>
 <script>
   // Colour mode before the first paint: the reader's saved choice, otherwise the system setting
   (function () { var m = null; try { m = localStorage.getItem('pl-theme'); } catch (e) {}
@@ -473,7 +473,7 @@
 <body>
 
 <header class="app-bar">
-  <a class="app-brand" href="https://philipplutz.github.io/migration-perception/bias_explorer.html" data-de="Was denken die Deutschen über Einwanderung?" data-en="What do Germans think about immigration?">Was denken die Deutschen über Einwanderung?</a>
+  <a class="app-brand" href="https://philipplutz.github.io/migration-perception/bias_explorer.html" data-de="Wissen Sie, was die Deutschen über Einwanderung denken?" data-en="Do you know what Germans think about immigration?">Wissen Sie, was die Deutschen über Einwanderung denken?</a>
   <div class="app-bar-right">
   <a class="home-link" href="https://philipplutz.org/">philipplutz.org</a>
 <div class="toolbar">
@@ -487,7 +487,7 @@
 
   <!-- HERO -->
   <div class="hero">
-    <h1 data-de="Was denken die Deutschen über Einwanderung?" data-en="What do Germans think about immigration?">Was denken die Deutschen über Einwanderung?</h1>
+    <h1 data-de="Wissen Sie, was die Deutschen über Einwanderung denken?" data-en="Do you know what Germans think about immigration?">Wissen Sie, was die Deutschen über Einwanderung denken?</h1>
     <div class="lead-number" data-de="und wo verschätzen wir uns dabei?" data-en="and where do we get each other wrong?">und wo verschätzen wir uns dabei?</div>
     <p data-de="Das Thema Einwanderung bewegt viele Menschen und erzeugt ganz unterschiedliche Einstellungen in der deutschen Bevölkerung. Aber wissen wir eigentlich, was die anderen denken? Wie schätzen Ost- und Westdeutsche, Stadt- und Landbewohner, Menschen mit und ohne Migrationshintergrund die Meinungen der jeweils anderen ein — und wo liegen sie dabei falsch? Testen Sie selbst." data-en="Immigration is a topic that moves many people and produces very different attitudes across German society. But do we actually know what others think? How do East and West Germans, urban and rural residents, people with and without a migration background estimate each other's opinions — and where do they get it wrong? Test yourself.">Das Thema Einwanderung bewegt viele Menschen und erzeugt ganz unterschiedliche Einstellungen in der deutschen Bevölkerung. Aber wissen wir eigentlich, was die anderen denken? Wie schätzen Ost- und Westdeutsche, Stadt- und Landbewohner, Menschen mit und ohne Migrationshintergrund die Meinungen der jeweils anderen ein — und wo liegen sie dabei falsch? Testen Sie selbst.</p>
     <div class="subtitle" data-de="Basierend auf einer repräsentativen Befragung von 2.500 Personen · Lutz &amp; Does (2026), <em>Political Behavior</em>" data-en="Based on a representative survey of 2,500 people · Lutz &amp; Does (2026), <em>Political Behavior</em>">Basierend auf einer repräsentativen Befragung von 2.500 Personen · Lutz &amp; Does (2026), <em>Political Behavior</em></div>
@@ -778,6 +778,7 @@ function toggleLang() { setLang(lang === 'de' ? 'en' : 'de'); }
 function setLang(l) {
   lang = l;
   document.documentElement.lang = lang;
+  document.title = document.querySelector('#hero h1, .hero h1').dataset[lang];
   document.getElementById('langBtn').textContent = lang === 'de' ? 'EN' : 'DE';
   document.getElementById('langBtn').setAttribute('aria-label', lang === 'de' ? 'EN: switch to English' : 'DE: Auf Deutsch umschalten');
   document.querySelectorAll('[data-de]').forEach(el => {
