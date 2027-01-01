@@ -10,11 +10,13 @@
 <meta property="og:description" content="Testen Sie, wie gut Sie die Einstellungen der Deutschen einschätzen — und entdecken Sie die systematischen Verzerrungen, die unsere Wahrnehmung prägen.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://philipplutz.github.io/migration-perception/bias_explorer.html">
-<meta property="og:image" content="https://philipplutz.github.io/migration-perception/og.png">
+<meta property="og:image" content="https://philipplutz.github.io/migration-perception/de/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Visitor statistics: GoatCounter, without cookies (same dashboard as philipplutz.org) -->
+<link rel="canonical" href="https://philipplutz.github.io/migration-perception/bias_explorer.html">
+<script>window.goatcounter = { path: '/migration-perception/bias_explorer.html' + (/lang=en/.test(location.search) ? '?lang=en' : '') };</script>
 <script data-goatcounter="https://philipplutz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <title>Wie gut kennen Sie die öffentliche Meinung zur Einwanderung?</title>
 <script>
@@ -25,8 +27,8 @@
 </script>
 <style>
   /* Fonts of philipplutz.org, served with the app (no requests to third parties) */
-  @font-face { font-family: 'Source Serif 4'; src: url('fonts/SourceSerif4.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
-  @font-face { font-family: 'Source Sans 3'; src: url('fonts/SourceSans3.woff2') format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: 'Source Serif 4'; src: url('/migration-perception/fonts/SourceSerif4.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: 'Source Sans 3'; src: url('/migration-perception/fonts/SourceSans3.woff2') format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
 
   /* Site palette (navy UI, gold for the finding); data colours as in the paper's figures:
      teal = own attitudes and in-groups, purple = perceived attitudes and out-groups, red = your estimate */
@@ -654,7 +656,7 @@
   <div class="step" id="step5">
     <div id="resultsContainer"></div>
     <button class="btn btn-secondary share-test" id="shareTest" type="button" onclick="shareTest(this)" data-de="Selbsttest teilen" data-en="Share this self-test">Selbsttest teilen</button>
-    <a class="next-test" id="nextTest" href="https://philipplutz.org/immigration-facts/?lang=de" data-de="<span>Nächster Selbsttest</span>Was wissen Sie über Einwanderung?" data-en="<span>Next self-test</span>What do you know about immigration?"><span>Nächster Selbsttest</span>Was wissen Sie über Einwanderung?</a>
+    <a class="next-test" id="nextTest" href="https://philipplutz.org/immigration-facts/de/" data-de="<span>Nächster Selbsttest</span>Was wissen Sie über Einwanderung?" data-en="<span>Next self-test</span>What do you know about immigration?"><span>Nächster Selbsttest</span>Was wissen Sie über Einwanderung?</a>
   </div>
 
   <!-- CITE BOX AND CREDITS -->
@@ -668,8 +670,8 @@
 
 <footer class="app-footer">
   <div class="footer-logos">
-    <img src="nccr.png" alt="NCCR on the move" title="NCCR on the move">
-    <img src="snf.png" alt="Swiss National Science Foundation" title="Swiss National Science Foundation">
+    <img src="/migration-perception/nccr.png" alt="NCCR on the move" title="NCCR on the move">
+    <img src="/migration-perception/snf.png" alt="Swiss National Science Foundation" title="Swiss National Science Foundation">
   </div>
   <div class="footer-links">
     <a href="https://doi.org/10.1007/s11109-026-10181-4" target="_blank" rel="noopener" data-de="Artikel" data-en="Article">Artikel</a> ·
@@ -792,16 +794,26 @@ function cfs(base) { return isMobile() ? Math.round(base * 1.65) : base; }
 // ═══════════════════════════════════════════════════════════════
 // Share: the phone's own share menu, elsewhere the link is copied. Only the link to the test is passed on, never the answers
 function shareTest(b) {
-  const d = { title: document.title, url: 'https://philipplutz.github.io/migration-perception/bias_explorer.html?lang=' + lang };
+  const d = { title: document.title, url: 'https://philipplutz.github.io/migration-perception/' + lang + '/' };
   if (navigator.share && matchMedia('(hover: none)').matches) { navigator.share(d).catch(() => {}); return; }
   navigator.clipboard.writeText(d.url).then(() => { b.textContent = t('Link kopiert', 'Link copied'); setTimeout(() => { b.textContent = b.dataset[lang]; }, 2000); });
+}
+// Each language has its own address (de/ and en/: small pages with the title, text and picture of the link preview that open
+// this test). The address bar shows it, so that a copied or shared address has the right preview.
+const BASE = new URL('.', location.href).pathname;
+function setAddress() {
+  const c = document.querySelector('link[rel=canonical]');
+  if (c) c.href = 'https://philipplutz.github.io/migration-perception/' + lang + '/';
+  const p = new URLSearchParams(location.search); p.delete('lang');
+  try { history.replaceState(null, '', BASE + lang + '/' + (p.toString() ? '?' + p : '') + location.hash); } catch (e) {}
 }
 function toggleLang() { setLang(lang === 'de' ? 'en' : 'de'); }
 // Sets the language; also used at start when the link carries ?lang=en (or ?lang=de)
 function setLang(l) {
   lang = l;
   document.documentElement.lang = lang;
-  document.getElementById('nextTest').search = '?lang=' + lang;
+  document.getElementById('nextTest').href = 'https://philipplutz.org/immigration-facts/' + lang + '/';
+  setAddress();
   document.title = document.querySelector('#hero h1, .hero h1').dataset[lang];
   document.getElementById('langBtn').textContent = lang === 'de' ? 'EN' : 'DE';
   document.getElementById('langBtn').setAttribute('aria-label', lang === 'de' ? 'EN: switch to English' : 'DE: Auf Deutsch umschalten');
@@ -1900,7 +1912,6 @@ function drawPositionChart(mp_pers) {
 // ═══════════════════════════════════════════════════════════════
 function buildShareUrl() {
   const p = new URLSearchParams();
-  if (lang !== 'de') p.set('lang', lang);   // shared links open in the sharer's language
   p.set('p', document.getElementById('persSlider').value);
   p.set('g', userGermans);
   for (const [group, value] of Object.entries(userGroups)) {
@@ -1909,7 +1920,7 @@ function buildShareUrl() {
   for (const [key, value] of Object.entries(userEstimates)) {
     p.set('est_' + key, value);
   }
-  return window.location.origin + window.location.pathname + '?' + p.toString();
+  return window.location.origin + BASE + lang + '/?' + p.toString();   // opens in the sharer's language
 }
 
 function getShareText() {
@@ -2082,7 +2093,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 
 // Language from the link (?lang=en), before any shared results are drawn
 const urlLang = new URLSearchParams(window.location.search).get('lang');
-if (urlLang === 'en' || urlLang === 'de') setLang(urlLang);
+setLang(urlLang === 'en' ? 'en' : 'de');
 
 // Check for share URL
 if (!loadFromUrl()) {
